@@ -1,0 +1,433 @@
+{
+  "date": "2026-12-17",
+  "baseline": "a3da26d",
+  "typescript": "7.1.0-beta",
+  "oxcParser": "0.163.0",
+  "tsRustCommit": "91f3d021c4f1f102cebee704ac285e85ae0c8ff5",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "macos": "26.5.2",
+  "runs": 5,
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1"
+  },
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "typescript": {
+        "cli": [
+          484.84,
+          492.46,
+          470.6,
+          504.08,
+          506.66
+        ],
+        "tokenize": [
+          185.77,
+          178.44,
+          174.41,
+          187.09,
+          187.19
+        ],
+        "cliMedianMs": 492.46,
+        "tokenizeMedianMs": 185.77,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "oxc": {
+        "cli": [
+          388.43,
+          364.11,
+          347.09,
+          401.62,
+          373.7
+        ],
+        "tokenize": [
+          78.8,
+          74.33,
+          71.44,
+          81.97,
+          77.4
+        ],
+        "cliMedianMs": 373.7,
+        "tokenizeMedianMs": 77.4,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "ts-rust": {
+        "cli": [
+          362.41,
+          380.6,
+          367.65,
+          350.82,
+          340.37
+        ],
+        "tokenize": [
+          60.56,
+          59.11,
+          62.27,
+          59.88,
+          58
+        ],
+        "cliMedianMs": 362.41,
+        "tokenizeMedianMs": 59.88,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "reportMatches": true,
+      "tsRustTokenParity": {
+        "corpus": "bench/repos/nest",
+        "engine": "ts-rust",
+        "files": 1673,
+        "nativeFiles": 1673,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 1673,
+        "identicalFiles": 1673,
+        "typescriptTokens": 619368,
+        "candidateTokens": 619368,
+        "identicalTokens": 619368,
+        "examples": []
+      }
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "typescript": {
+        "cli": [
+          952.12,
+          931.53,
+          953.62,
+          1054.97,
+          925.42
+        ],
+        "tokenize": [
+          419.47,
+          417.99,
+          412.54,
+          447.59,
+          402.09
+        ],
+        "cliMedianMs": 952.12,
+        "tokenizeMedianMs": 417.99,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "oxc": {
+        "cli": [
+          853.38,
+          755.74,
+          777.64,
+          816.83,
+          859.33
+        ],
+        "tokenize": [
+          248.28,
+          216.91,
+          216.15,
+          229.11,
+          245.24
+        ],
+        "cliMedianMs": 816.83,
+        "tokenizeMedianMs": 229.11,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "ts-rust": {
+        "cli": [
+          718.28,
+          660.15,
+          675.08,
+          732.9,
+          742.49
+        ],
+        "tokenize": [
+          181.56,
+          167.6,
+          176.93,
+          191.06,
+          184.32
+        ],
+        "cliMedianMs": 718.28,
+        "tokenizeMedianMs": 181.56,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "reportMatches": true,
+      "tsRustTokenParity": {
+        "corpus": "bench/repos/angular-components",
+        "engine": "ts-rust",
+        "files": 2335,
+        "nativeFiles": 2335,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 2335,
+        "identicalFiles": 2335,
+        "typescriptTokens": 2091892,
+        "candidateTokens": 2091892,
+        "identicalTokens": 2091892,
+        "examples": []
+      }
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "typescript": {
+        "cli": [
+          1571.99,
+          1443.21,
+          3427.24,
+          1800.69,
+          1673.37
+        ],
+        "tokenize": [
+          678.78,
+          571.52,
+          971.68,
+          688.06,
+          724.07
+        ],
+        "cliMedianMs": 1673.37,
+        "tokenizeMedianMs": 688.06,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "oxc": {
+        "cli": [
+          1349.4,
+          1321.55,
+          1361.66,
+          1210.04,
+          1466.31
+        ],
+        "tokenize": [
+          431.98,
+          362.8,
+          360.35,
+          321.57,
+          367.62
+        ],
+        "cliMedianMs": 1349.4,
+        "tokenizeMedianMs": 362.8,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "ts-rust": {
+        "cli": [
+          1178.15,
+          1125.13,
+          1269.23,
+          1113.03,
+          1361.29
+        ],
+        "tokenize": [
+          276.33,
+          262.45,
+          295.13,
+          256.81,
+          311.57
+        ],
+        "cliMedianMs": 1178.15,
+        "tokenizeMedianMs": 276.33,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "reportMatches": true,
+      "tsRustTokenParity": {
+        "corpus": "bench/repos/playwright",
+        "engine": "ts-rust",
+        "files": 1258,
+        "nativeFiles": 1258,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 1258,
+        "identicalFiles": 1258,
+        "typescriptTokens": 3396656,
+        "candidateTokens": 3396656,
+        "identicalTokens": 3396656,
+        "examples": []
+      }
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "typescript": {
+        "cli": [
+          3503.1,
+          3141.86,
+          3043.73,
+          3196.89,
+          2980.07
+        ],
+        "tokenize": [
+          945.48,
+          808.05,
+          744.1,
+          783.91,
+          747.45
+        ],
+        "cliMedianMs": 3141.86,
+        "tokenizeMedianMs": 783.91,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "oxc": {
+        "cli": [
+          2793.19,
+          2757.2,
+          2774.94,
+          2667.86,
+          2876.73
+        ],
+        "tokenize": [
+          482.36,
+          457.12,
+          428.78,
+          417.39,
+          424.95
+        ],
+        "cliMedianMs": 2774.94,
+        "tokenizeMedianMs": 428.78,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "ts-rust": {
+        "cli": [
+          2854.76,
+          2956.67,
+          2768.07,
+          2795.39,
+          2549.91
+        ],
+        "tokenize": [
+          389.49,
+          401.31,
+          367.54,
+          356.58,
+          354.29
+        ],
+        "cliMedianMs": 2795.39,
+        "tokenizeMedianMs": 367.54,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "reportMatches": true,
+      "tsRustTokenParity": {
+        "corpus": "bench/repos/nextjs",
+        "engine": "ts-rust",
+        "files": 4874,
+        "nativeFiles": 4874,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 4874,
+        "identicalFiles": 4874,
+        "typescriptTokens": 4934423,
+        "candidateTokens": 4934423,
+        "identicalTokens": 4934423,
+        "examples": []
+      }
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "typescript": {
+        "cli": [
+          4678.35,
+          4814.17,
+          7028.06,
+          4750.87,
+          5030.15
+        ],
+        "tokenize": [
+          1254.17,
+          1467.09,
+          1885.72,
+          1298.08,
+          1406.03
+        ],
+        "cliMedianMs": 4814.17,
+        "tokenizeMedianMs": 1406.03,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "oxc": {
+        "cli": [
+          3828.32,
+          3903.8,
+          4338.42,
+          3997.39,
+          4019.41
+        ],
+        "tokenize": [
+          745.73,
+          724.25,
+          883.32,
+          779.64,
+          801.39
+        ],
+        "cliMedianMs": 3997.39,
+        "tokenizeMedianMs": 779.64,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "ts-rust": {
+        "cli": [
+          3924.65,
+          4189.46,
+          4391.04,
+          4063.97,
+          6465.03
+        ],
+        "tokenize": [
+          760.14,
+          846.09,
+          809.46,
+          792.32,
+          1248.79
+        ],
+        "cliMedianMs": 4189.46,
+        "tokenizeMedianMs": 809.46,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "reportMatches": true,
+      "tsRustTokenParity": {
+        "corpus": "bench/repos/nx",
+        "engine": "ts-rust",
+        "files": 4358,
+        "nativeFiles": 4358,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 4358,
+        "identicalFiles": 4358,
+        "typescriptTokens": 13666185,
+        "candidateTokens": 13666185,
+        "identicalTokens": 13666185,
+        "examples": []
+      }
+    }
+  ]
+}

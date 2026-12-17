@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-17",
+  "typescript": "7.1.0-beta",
+  "oxcParser": "0.163.0",
+  "tsrsScanner": "7.1.0-beta.tsrs9",
+  "tsrsCommit": "982472047384ee68363d543cdfdb4a3b9c407f95",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "macos": "26.5.2",
+  "runs": 5,
+  "baselineCommit": "a3da26d",
+  "rustCoreCommit": "50de374",
+  "baselineVariant": "tsrs-rust-core",
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1"
+  },
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "tsrs-rust-core": {
+        "cli": [
+          268.47,
+          267.96,
+          266.01,
+          269.87,
+          269.94
+        ],
+        "tokenize": [
+          55.5,
+          56.76,
+          56.12,
+          56.14,
+          56.09
+        ],
+        "cliMedianMs": 268.47,
+        "tokenizeMedianMs": 56.12,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "oxc-rust-core": {
+        "cli": [
+          277.37,
+          280.24,
+          279.41,
+          279.12,
+          280.79
+        ],
+        "tokenize": [
+          64.36,
+          65.8,
+          64,
+          65.48,
+          65.52
+        ],
+        "cliMedianMs": 279.41,
+        "tokenizeMedianMs": 65.48,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "reportMatches": true
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "tsrs-rust-core": {
+        "cli": [
+          521.08,
+          523.01,
+          523.93,
+          535.81,
+          524.36
+        ],
+        "tokenize": [
+          159.58,
+          161.59,
+          161.63,
+          163.91,
+          159.31
+        ],
+        "cliMedianMs": 523.93,
+        "tokenizeMedianMs": 161.59,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "oxc-rust-core": {
+        "cli": [
+          539.86,
+          573.58,
+          544.58,
+          546.18,
+          547.93
+        ],
+        "tokenize": [
+          180.56,
+          192.12,
+          178.35,
+          179.03,
+          179.09
+        ],
+        "cliMedianMs": 546.18,
+        "tokenizeMedianMs": 179.09,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "reportMatches": true
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "tsrs-rust-core": {
+        "cli": [
+          824.89,
+          754.3,
+          756.45,
+          824.65,
+          802.69
+        ],
+        "tokenize": [
+          256,
+          236.38,
+          237.78,
+          248.58,
+          239.37
+        ],
+        "cliMedianMs": 802.69,
+        "tokenizeMedianMs": 239.37,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "oxc-rust-core": {
+        "cli": [
+          808.75,
+          815.51,
+          838.98,
+          830.26,
+          832.29
+        ],
+        "tokenize": [
+          280.35,
+          285.16,
+          289.22,
+          281.53,
+          292.33
+        ],
+        "cliMedianMs": 830.26,
+        "tokenizeMedianMs": 285.16,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "reportMatches": true
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "tsrs-rust-core": {
+        "cli": [
+          1890.38,
+          1879.46,
+          1929.43,
+          1919.37,
+          1931.25
+        ],
+        "tokenize": [
+          335.84,
+          332.28,
+          346.9,
+          334.02,
+          335.83
+        ],
+        "cliMedianMs": 1919.37,
+        "tokenizeMedianMs": 335.83,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "oxc-rust-core": {
+        "cli": [
+          2024.17,
+          1995.51,
+          2098.08,
+          1977.24,
+          1983.63
+        ],
+        "tokenize": [
+          404.02,
+          378.58,
+          391.3,
+          378.46,
+          382.49
+        ],
+        "cliMedianMs": 1995.51,
+        "tokenizeMedianMs": 382.49,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "reportMatches": true
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "tsrs-rust-core": {
+        "cli": [
+          2565.53,
+          2537.28,
+          2489.88,
+          2485.35,
+          2604.48
+        ],
+        "tokenize": [
+          694.36,
+          696.47,
+          683.33,
+          676.24,
+          713.26
+        ],
+        "cliMedianMs": 2537.28,
+        "tokenizeMedianMs": 694.36,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "oxc-rust-core": {
+        "cli": [
+          2514.69,
+          2531.45,
+          2616.37,
+          2785.51,
+          2538.97
+        ],
+        "tokenize": [
+          716.91,
+          701.46,
+          723.45,
+          780.34,
+          702.41
+        ],
+        "cliMedianMs": 2538.97,
+        "tokenizeMedianMs": 716.91,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "reportMatches": true
+    }
+  ]
+}

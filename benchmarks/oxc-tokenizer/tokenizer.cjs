@@ -1,6 +1,5 @@
 const ts = require('typescript/ast');
 const { tokenizeTypeScript } = require('../../dist/tokenizers.js');
-const { scan } = require('../../bench/oxc-tokenizer-build/oxc-tokenizer.node');
 
 const noRegexpAfter = new Set([
     ts.SyntaxKind.Identifier,
@@ -20,7 +19,26 @@ const noRegexpAfter = new Set([
     ts.SyntaxKind.MinusMinusToken,
 ]);
 
-function tokenize(file, source, options = {}, scriptKind, onParse) {
+function loadTokenizer(engine) {
+    let scan;
+    switch (engine) {
+        case 'oxc':
+            ({ scan } = require('../../bench/oxc-tokenizer-build/oxc-tokenizer.node'));
+            break;
+        case 'ts-rust':
+            ({ scan } = require('../../bench/ts-rust-tokenizer-build/ts-rust-tokenizer.node'));
+            break;
+        case 'tsrs':
+            ({ scan } = require('../../bench/tsrs-tokenizer-build/tsrs-tokenizer.node'));
+            break;
+        default:
+            throw new Error(`Unknown tokenizer ${engine}`);
+    }
+    return (file, source, options, scriptKind, onParse) =>
+        tokenize(scan, engine === 'oxc', file, source, options, scriptKind, onParse);
+}
+
+function tokenize(scan, oxc, file, source, options = {}, scriptKind, onParse) {
     function fallback(mode, diagnostics = 0) {
         onParse?.(mode, diagnostics);
         return tokenizeTypeScript(file, source, options, scriptKind);
@@ -43,30 +61,32 @@ function tokenize(file, source, options = {}, scriptKind, onParse) {
 
     // Oxc uses parser context to distinguish division and regex literals.
     // Defer to the current scanner when its PMD-oriented heuristic disagrees.
-    let previous = -1;
-    let scanner;
-    for (let i = 2; i < spans.length; i += 3) {
-        const start = spans[i];
-        const end = spans[i + 1];
-        if (start === 0 && source.startsWith('#!')) continue;
-        if (source[start] === '/' && (spans[i + 2] === 2 || end === start + 1)) {
-            const regexp = spans[i + 2] === 2;
-            if (source[start + 1] === '=') return fallback('regexp');
-            let canStart = true;
-            if (previous !== -1) {
-                const kind = spans[previous + 2];
-                if (kind === 1) return fallback('regexp');
-                if (kind === 2) {
-                    canStart = false;
-                } else {
-                    scanner ??= ts.createScanner(true, ts.LanguageVariant.Standard);
-                    scanner.setText(source.slice(spans[previous], spans[previous + 1]));
-                    canStart = !noRegexpAfter.has(scanner.scan());
+    if (oxc) {
+        let previous = -1;
+        let scanner;
+        for (let i = 2; i < spans.length; i += 3) {
+            const start = spans[i];
+            const end = spans[i + 1];
+            if (start === 0 && source.startsWith('#!')) continue;
+            if (source[start] === '/' && (spans[i + 2] === 2 || end === start + 1)) {
+                const regexp = spans[i + 2] === 2;
+                if (source[start + 1] === '=') return fallback('regexp');
+                let canStart = true;
+                if (previous !== -1) {
+                    const kind = spans[previous + 2];
+                    if (kind === 1) return fallback('regexp');
+                    if (kind === 2) {
+                        canStart = false;
+                    } else {
+                        scanner ??= ts.createScanner(true, ts.LanguageVariant.Standard);
+                        scanner.setText(source.slice(spans[previous], spans[previous + 1]));
+                        canStart = !noRegexpAfter.has(scanner.scan());
+                    }
                 }
+                if (regexp !== canStart) return fallback('regexp');
             }
-            if (regexp !== canStart) return fallback('regexp');
+            previous = i;
         }
-        previous = i;
     }
 
     const tokens = [];
@@ -114,8 +134,8 @@ function tokenize(file, source, options = {}, scriptKind, onParse) {
             emit(start, end);
         }
     }
-    onParse?.('oxc', 0);
+    onParse?.('native', 0);
     return tokens;
 }
 
-module.exports = { tokenize };
+module.exports = { loadTokenizer };

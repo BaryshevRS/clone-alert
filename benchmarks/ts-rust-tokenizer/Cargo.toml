@@ -1,0 +1,15 @@
+[package]
+name = "clone-alert-ts-rust-scanner"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "tokens.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+goport_core = { path = "../../bench/ts-rust-tokenizer-build/upstream/crates/ts_goport/parts/goport_core", features = ["noembed"] }
+
+[profile.release]
+panic = "abort"

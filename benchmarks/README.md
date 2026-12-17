@@ -1,5 +1,212 @@
 # Clone-alert performance measurements
 
+## Full CLI summary against TypeScript 7.1 beta
+
+Each cell is the percentage change in full CLI time against the standard
+TypeScript 7.1 beta scanner and standard match engine from the same
+benchmark series. Negative values mean shorter runs. The two combined
+variants share one baseline, measured in the same rotating series as both
+variants. The standalone columns use the earlier runs linked below.
+
+| Corpus | TS 7.1 optimizations | Oxc | tsrs | ts-rust | Rust engine | Oxc + Rust engine | tsrs + Rust engine |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| NestJS | −11.6% | −25.4% | −27.1% | −26.4% | −9.7% | −31.6% | −35.5% |
+| Angular Components | −10.9% | −25.1% | −27.5% | −24.6% | −7.6% | −32.8% | −35.9% |
+| Playwright | −22.3% | −17.2% | −24.3% | −29.6% | −16.7% | −38.1% | −40.6% |
+| Next.js | −26.1% | −10.0% | −11.4% | −11.0% | −11.6% | −23.7% | −26.7% |
+| Nx | −33.8% | −12.4% | −13.1% | −13.0% | −25.4% | −39.0% | −34.8% |
+
+Oxc, tsrs, and ts-rust on their own use the standard match engine. The
+standalone Rust engine uses the standard scanner. The TS 7.1 optimization
+column compares the algorithm before and after the hash grouping and token
+position changes. [Oxc and tsrs samples](tsrs-tokenizer/results-2026-12-17.json),
+[ts-rust samples](ts-rust-tokenizer/results-2026-12-17.json),
+[Rust engine samples](rust-core/results-2026-12-17.json).
+
+The combined series used five timed runs per variant after one warm-up,
+with a fresh Node process each time. It scanned `.ts` files with a
+50-token minimum, with config and gitignore filtering disabled and an
+`ai` report written to disk. All report hashes matched between variants
+and against the earlier reference reports on all five corpora.
+[Combined samples and report hashes](rust-core/combined-cli-summary-2026-12-17.json)
+
+```sh
+node benchmarks/oxc-tokenizer/benchmark.cjs --summary-rust-core \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+```
+
+## Oxc and tsrs with the same Rust match engine
+
+This run keeps the Rust match engine fixed and compares the Oxc and tsrs
+tokenizers. Each variant runs in a fresh Node process, with five timed runs
+per corpus and one warm-up, alternating their order each round. The CLI
+scans `.ts` files with a 50-token minimum, writes an `ai` report, and disables
+config and gitignore filtering.
+
+| Corpus | tsrs + Rust CLI, ms | Oxc + Rust CLI, ms | Oxc CLI time vs tsrs | Oxc tokenization time vs tsrs |
+| --- | ---: | ---: | ---: | ---: |
+| NestJS | 268.47 | 279.41 | +4.1% | +16.7% |
+| Angular Components | 523.93 | 546.18 | +4.2% | +10.8% |
+| Playwright | 802.69 | 830.26 | +3.4% | +19.1% |
+| Next.js | 1,919.37 | 1,995.51 | +4.0% | +13.9% |
+| Nx | 2,537.28 | 2,538.97 | +0.1% | +3.2% |
+
+Percentages measure how much longer Oxc took relative to tsrs in the same run.
+The benchmark used Apple M1, macOS 26.5.2 arm64, Node 25.9.0, Rust 1.100.1,
+Oxc 0.163.0, tsrs 7.1.0-beta.tsrs9, and the engine from `50de374`.
+All five report hashes matched between variants and against the prior
+reference reports. [Raw samples and report hashes](oxc-tokenizer/oxc-vs-tsrs-rust-core-2026-12-17.json)
+
+Build the Oxc and tsrs tokenizers and the Rust engine as described below,
+then run the direct comparison.
+
+```sh
+node benchmarks/oxc-tokenizer/benchmark.cjs --compare-rust-core \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+```
+
+## tsrs scanner with the Rust match engine
+
+This run compares the standard CLI, the native tsrs scanner with the standard
+match engine, and the tsrs scanner with the Rust match engine. Each variant
+runs in a fresh Node process, with five timed runs per corpus and one warm-up,
+rotating their order each round. The CLI scans `.ts` files with a 50-token
+minimum, writes an `ai` report, and disables config and gitignore filtering.
+
+| Corpus | Standard CLI, ms | tsrs, ms | tsrs + Rust engine, ms | tsrs vs standard | Combined vs standard | Combined vs tsrs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NestJS | 440.57 | 308.93 | 273.27 | −29.9% | −38.0% | −11.5% |
+| Angular Components | 810.38 | 591.79 | 552.67 | −27.0% | −31.8% | −6.6% |
+| Playwright | 1,240.10 | 951.99 | 760.55 | −23.2% | −38.7% | −20.1% |
+| Next.js | 2,585.47 | 2,284.06 | 1,883.64 | −11.7% | −27.1% | −17.5% |
+| Nx | 4,164.77 | 3,564.24 | 2,643.05 | −14.4% | −36.5% | −25.8% |
+
+Measured on Apple M1, macOS 26.5.2 arm64, Node 25.9.0, and Rust 1.100.1.
+The standard scanner was TypeScript 7.1.0-beta. The native scanner was
+`tsrs_scanner` 7.1.0-beta.tsrs9, and the Rust engine came from `50de374`.
+All report hashes matched across variants and against the prior reference
+reports on all five corpora. [Raw samples and report hashes](tsrs-tokenizer/combined-rust-core-2026-12-17.json)
+
+Build both native addons as described below, then run the combined benchmark.
+
+```sh
+node benchmarks/oxc-tokenizer/benchmark.cjs --tsrs-rust-core \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+```
+
+## tsrs native scanner experiment
+
+The adapter calls `tsrs_scanner::Scanner` from the published Rust crate
+`tsrs_scanner` 7.1.0-beta.tsrs9, which targets TypeScript 7.1 beta. It uses a
+temporary `tsrs_core` arena for each file and
+exports only token spans through the same Node-API bridge used for Oxc. The
+adapter applies the existing CPD rules for template and regex rescans. The
+CLI comparison keeps the standard match engine and includes offset conversion
+and CPD token construction. [Scanner source](https://github.com/oxc-project/tsrs/blob/982472047384ee68363d543cdfdb4a3b9c407f95/crates/tsrs_scanner/src/scanner.rs)
+
+| Corpus | Tokenization TS | Tokenization Oxc | Tokenization tsrs | CLI TS | CLI Oxc | CLI tsrs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NestJS | 177.65 | 70.08 | 58.69 | 468.79 | 349.90 | 341.72 |
+| Angular Components | 394.27 | 193.33 | 167.32 | 882.87 | 661.52 | 640.09 |
+| Playwright | 558.91 | 306.34 | 252.01 | 1,375.47 | 1,138.79 | 1,041.61 |
+| Next.js | 704.00 | 390.41 | 340.75 | 2,769.85 | 2,493.62 | 2,453.20 |
+| Nx | 1,222.46 | 728.08 | 691.98 | 4,276.12 | 3,746.48 | 3,716.79 |
+
+Times are milliseconds. These are medians from five fresh processes per
+tokenizer after one warm-up, with the order rotated each round. The run used
+Apple M1, macOS 26.5.2 arm64, Node 25.9.0, Rust 1.100.1, TypeScript
+7.1.0-beta, and Oxc 0.163.0. All runs used the standard match engine at
+`a3da26d`, a 50-token minimum, and `ai` reports for `.ts` files, with gitignore
+filtering and config loading disabled.
+
+The tsrs path matched the text, order, and start and end coordinates of all
+24,708,524 tokens in 14,498 files without using the TypeScript fallback. All
+three CLI variants produced the same SHA-256 report hashes on all five
+corpora. [Raw samples, token counts, and report hashes](tsrs-tokenizer/results-2026-12-17.json)
+
+On macOS, with Rust, Cargo, Clang, and the installed Node.js headers, build the
+addon from the repository root.
+
+```sh
+pnpm run build
+cargo build --release --locked --manifest-path benchmarks/tsrs-tokenizer/Cargo.toml \
+  --target-dir bench/tsrs-tokenizer-build
+node_include="$(node -p 'require("node:path").resolve(process.execPath, "../../include/node")')"
+clang -Wall -Wextra -Werror -bundle -undefined dynamic_lookup -I "$node_include" \
+  benchmarks/oxc-tokenizer/bridge.c \
+  bench/tsrs-tokenizer-build/release/libclone_alert_tsrs_scanner.a \
+  -o bench/tsrs-tokenizer-build/tsrs-tokenizer.node
+node benchmarks/oxc-tokenizer/parity.cjs --tsrs \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+node benchmarks/oxc-tokenizer/benchmark.cjs --tsrs \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+```
+
+The timing command compares TypeScript, Oxc, and tsrs in the same run and
+requires the Oxc addon built below.
+
+## ts-rust scanner experiment
+
+This experiment measures `ts-rust` as a performance reference. The standard
+`clone-alert` CLI uses the TypeScript 7.1.0-beta scanner.
+
+The adapter calls `goport_core::frontend::scanner::Scanner` from
+[`pingdotgg/ts-rust` at `91f3d02`](https://github.com/pingdotgg/ts-rust/commit/91f3d021c4f1f102cebee704ac285e85ae0c8ff5).
+It drives template and regex rescans with the same rules as `clone-alert`.
+The Node bridge uses the same token format and coordinate conversion as the Oxc
+experiment. The benchmark covers default CPD tokenization for `.ts` files.
+
+| Corpus | Tokenization TS | Tokenization Oxc | Tokenization ts-rust | CLI TS | CLI Oxc | CLI ts-rust |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NestJS | 185.77 | 77.40 | 59.88 | 492.46 | 373.70 | 362.41 |
+| Angular Components | 417.99 | 229.11 | 181.56 | 952.12 | 816.83 | 718.28 |
+| Playwright | 688.06 | 362.80 | 276.33 | 1,673.37 | 1,349.40 | 1,178.15 |
+| Next.js | 783.91 | 428.78 | 367.54 | 3,141.86 | 2,774.94 | 2,795.39 |
+| Nx | 1,406.03 | 779.64 | 809.46 | 4,814.17 | 3,997.39 | 4,189.46 |
+
+Times are milliseconds, measured on Apple M1, macOS 26.5.2 arm64, Node 25.9.0,
+and Rust 1.100.1. The TypeScript baseline was 7.1.0-beta. Oxc was 0.163.0.
+Each tokenizer ran once as a warm-up and five times in fresh processes, with the
+order rotated each round. The CLI used the standard match engine at `a3da26d`,
+a 50-token minimum, and the `ai` report format. Gitignore and config loading
+were disabled. [Raw samples, token counts, and hashes](ts-rust-tokenizer/results-2026-12-17.json)
+
+For `ts-rust`, all 24,708,524 tokens in 14,498 files matched the TypeScript
+baseline in text, order, and coordinates without any fallback. All three builds
+produced the same report hashes on all five corpora.
+
+Build and compare on macOS with Rust, Cargo, Clang, and Node.js headers.
+
+```sh
+pnpm run build
+mkdir -p bench/ts-rust-tokenizer-build/upstream
+curl -fLSs 'https://codeload.github.com/pingdotgg/ts-rust/tar.gz/91f3d021c4f1f102cebee704ac285e85ae0c8ff5' \
+  -o bench/ts-rust-tokenizer-build/upstream.tar.gz
+tar -xzf bench/ts-rust-tokenizer-build/upstream.tar.gz --strip-components=1 \
+  -C bench/ts-rust-tokenizer-build/upstream
+cargo build --release --locked --manifest-path benchmarks/ts-rust-tokenizer/Cargo.toml \
+  --target-dir bench/ts-rust-tokenizer-build
+node_include="$(node -p 'require("node:path").resolve(process.execPath, "../../include/node")')"
+clang -Wall -Wextra -Werror -bundle -undefined dynamic_lookup -I "$node_include" \
+  benchmarks/oxc-tokenizer/bridge.c \
+  bench/ts-rust-tokenizer-build/release/libclone_alert_ts_rust_scanner.a \
+  -o bench/ts-rust-tokenizer-build/ts-rust-tokenizer.node
+node benchmarks/oxc-tokenizer/parity.cjs --ts-rust \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+node benchmarks/oxc-tokenizer/benchmark.cjs --all \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+```
+
+The `--all` command also requires the Oxc build described below. Use
+`--ts-rust` to compare only the native scanner and the TypeScript baseline.
+
 ## Oxc tokenizer experiment
 
 The experimental adapter uses `oxc_parser` 0.163.0 with token collection enabled.

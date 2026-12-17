@@ -9,8 +9,8 @@ typedef struct {
     size_t capacity;
 } TokenBuffer;
 
-extern TokenBuffer clone_alert_oxc_tokens(const char *source, size_t len, uint32_t dialect);
-extern void clone_alert_oxc_free(TokenBuffer buffer);
+extern TokenBuffer clone_alert_scan_tokens(const char *source, size_t len, uint32_t dialect);
+extern void clone_alert_free_tokens(TokenBuffer buffer);
 
 static napi_value scan(napi_env env, napi_callback_info info) {
     size_t argc = 2;
@@ -34,7 +34,7 @@ static napi_value scan(napi_env env, napi_callback_info info) {
         return NULL;
     }
 
-    TokenBuffer spans = clone_alert_oxc_tokens(source, len, dialect);
+    TokenBuffer spans = clone_alert_scan_tokens(source, len, dialect);
     free(source);
     const size_t count = spans.len;
     void *output;
@@ -43,7 +43,7 @@ static napi_value scan(napi_env env, napi_callback_info info) {
     if (status == napi_ok) {
         memcpy(output, spans.data, count * sizeof(uint32_t));
     }
-    clone_alert_oxc_free(spans);
+    clone_alert_free_tokens(spans);
 
     napi_value result;
     if (status != napi_ok ||
@@ -58,7 +58,7 @@ static napi_value init(napi_env env, napi_value exports) {
     napi_value function;
     if (napi_create_function(env, "scan", NAPI_AUTO_LENGTH, scan, NULL, &function) != napi_ok ||
         napi_set_named_property(env, exports, "scan", function) != napi_ok) {
-        napi_throw_error(env, NULL, "Could not export the Oxc scanner");
+        napi_throw_error(env, NULL, "Could not export the native scanner");
         return NULL;
     }
     return exports;

@@ -1,0 +1,17 @@
+[package]
+name = "clone-alert-tsrs-scanner"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "tokens.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+tsrs_ast = "=7.1.0-beta.tsrs9"
+tsrs_core = "=7.1.0-beta.tsrs9"
+tsrs_scanner = "=7.1.0-beta.tsrs9"
+
+[profile.release]
+panic = "abort"

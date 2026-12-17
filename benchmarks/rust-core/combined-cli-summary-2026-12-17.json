@@ -1,0 +1,355 @@
+{
+  "date": "2026-12-17",
+  "typescript": "7.1.0-beta",
+  "oxcParser": "0.163.0",
+  "tsrsScanner": "7.1.0-beta.tsrs9",
+  "tsrsCommit": "982472047384ee68363d543cdfdb4a3b9c407f95",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "macos": "26.5.2",
+  "runs": 5,
+  "baselineCommit": "a3da26d",
+  "rustCoreCommit": "50de374",
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1"
+  },
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "typescript": {
+        "cli": [
+          467.04,
+          473.86,
+          464.6,
+          435.8,
+          464.6
+        ],
+        "tokenize": [
+          163.11,
+          170.96,
+          169.07,
+          162.07,
+          174.25
+        ],
+        "cliMedianMs": 464.6,
+        "tokenizeMedianMs": 169.07,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          350.21,
+          385.44,
+          286.86,
+          299.74,
+          282.49
+        ],
+        "tokenize": [
+          63.61,
+          62.57,
+          58.62,
+          63.38,
+          57.01
+        ],
+        "cliMedianMs": 299.74,
+        "tokenizeMedianMs": 62.57,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "oxc-rust-core": {
+        "cli": [
+          337.28,
+          385.1,
+          313.32,
+          317.67,
+          315.79
+        ],
+        "tokenize": [
+          77.5,
+          82.41,
+          70.4,
+          72.47,
+          73.35
+        ],
+        "cliMedianMs": 317.67,
+        "tokenizeMedianMs": 73.35,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "reportMatches": true
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "typescript": {
+        "cli": [
+          869.55,
+          875.82,
+          840.16,
+          815.85,
+          872.55
+        ],
+        "tokenize": [
+          383.53,
+          390.07,
+          376.47,
+          370.17,
+          387.64
+        ],
+        "cliMedianMs": 869.55,
+        "tokenizeMedianMs": 383.53,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          557.05,
+          592.71,
+          532.25,
+          536.63,
+          606.5
+        ],
+        "tokenize": [
+          167.9,
+          171.76,
+          162.11,
+          161.63,
+          177.47
+        ],
+        "cliMedianMs": 557.05,
+        "tokenizeMedianMs": 167.9,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "oxc-rust-core": {
+        "cli": [
+          627.2,
+          581.67,
+          577.92,
+          584.14,
+          590.71
+        ],
+        "tokenize": [
+          205.52,
+          190.78,
+          187.65,
+          194.35,
+          191.79
+        ],
+        "cliMedianMs": 584.14,
+        "tokenizeMedianMs": 191.79,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "reportMatches": true
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "typescript": {
+        "cli": [
+          2777.88,
+          1410.39,
+          1327.3,
+          1270.79,
+          1318.77
+        ],
+        "tokenize": [
+          1152.76,
+          573.17,
+          548.26,
+          531.09,
+          544.08
+        ],
+        "cliMedianMs": 1327.3,
+        "tokenizeMedianMs": 548.26,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          1279.95,
+          861.86,
+          789.05,
+          781.55,
+          770.86
+        ],
+        "tokenize": [
+          276.42,
+          247.64,
+          240.33,
+          241.23,
+          238.83
+        ],
+        "cliMedianMs": 789.05,
+        "tokenizeMedianMs": 241.23,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "oxc-rust-core": {
+        "cli": [
+          937.91,
+          845.09,
+          821.36,
+          812.9,
+          816.48
+        ],
+        "tokenize": [
+          316.62,
+          287.14,
+          283.87,
+          282.95,
+          286.12
+        ],
+        "cliMedianMs": 821.36,
+        "tokenizeMedianMs": 286.12,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "reportMatches": true
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "typescript": {
+        "cli": [
+          2660.35,
+          2688.52,
+          2630.75,
+          2665.29,
+          2640.19
+        ],
+        "tokenize": [
+          686.81,
+          697.23,
+          677.27,
+          692.19,
+          680.54
+        ],
+        "cliMedianMs": 2660.35,
+        "tokenizeMedianMs": 686.81,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          2024.65,
+          1962.85,
+          1949.34,
+          1947.68,
+          1921.05
+        ],
+        "tokenize": [
+          359.67,
+          324.63,
+          350.69,
+          342.43,
+          343.88
+        ],
+        "cliMedianMs": 1949.34,
+        "tokenizeMedianMs": 343.88,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "oxc-rust-core": {
+        "cli": [
+          2126.98,
+          2029.5,
+          2109.43,
+          1962.2,
+          1982.46
+        ],
+        "tokenize": [
+          463.7,
+          385.81,
+          404.77,
+          372.27,
+          379.52
+        ],
+        "cliMedianMs": 2029.5,
+        "tokenizeMedianMs": 385.81,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "reportMatches": true
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "typescript": {
+        "cli": [
+          4202.9,
+          4849.48,
+          4257.93,
+          4473.82,
+          4087.78
+        ],
+        "tokenize": [
+          1164.69,
+          1516.02,
+          1230.45,
+          1183.53,
+          1193.99
+        ],
+        "cliMedianMs": 4257.93,
+        "tokenizeMedianMs": 1193.99,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          2554.65,
+          2960.22,
+          2776.06,
+          3018.15,
+          2459.58
+        ],
+        "tokenize": [
+          686.42,
+          718.92,
+          762.35,
+          748.59,
+          674.12
+        ],
+        "cliMedianMs": 2776.06,
+        "tokenizeMedianMs": 718.92,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "oxc-rust-core": {
+        "cli": [
+          2721.23,
+          2959.49,
+          2598.16,
+          2532.31,
+          2523.67
+        ],
+        "tokenize": [
+          790.73,
+          748.28,
+          731.06,
+          702.57,
+          693.44
+        ],
+        "cliMedianMs": 2598.16,
+        "tokenizeMedianMs": 731.06,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "reportMatches": true
+    }
+  ]
+}

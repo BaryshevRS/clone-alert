@@ -4,12 +4,22 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const corpora = process.argv.slice(2);
+const engineOption = process.argv[2]?.startsWith('--') ? process.argv[2].slice(2) : undefined;
+const comparisonsByOption = {
+    all: ['typescript', 'oxc', 'ts-rust'],
+    tsrs: ['typescript', 'oxc', 'tsrs'],
+    'tsrs-rust-core': ['typescript', 'tsrs', 'tsrs-rust-core'],
+    'compare-rust-core': ['tsrs-rust-core', 'oxc-rust-core'],
+    'summary-rust-core': ['typescript', 'tsrs-rust-core', 'oxc-rust-core'],
+};
+const engines = Object.hasOwn(comparisonsByOption, engineOption)
+    ? comparisonsByOption[engineOption]
+    : ['typescript', engineOption ?? 'oxc'];
+const corpora = process.argv.slice(engineOption ? 3 : 2);
 if (corpora.length === 0) throw new Error('Pass one or more TypeScript corpora');
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'clone-alert-oxc-'));
 const report = path.join(temporary, 'report.ai');
 const cli = path.join(__dirname, 'cli.cjs');
-const engines = ['typescript', 'oxc'];
 
 function run(engine, corpus) {
     const fd = fs.openSync(report, 'w');
@@ -46,9 +56,10 @@ function round(number) {
 
 function compare(corpus) {
     const warmups = engines.map((engine) => run(engine, corpus));
-    const samples = [[], []];
+    const samples = engines.map(() => []);
     for (let i = 0; i < 5; i++) {
-        for (const index of i % 2 === 0 ? [0, 1] : [1, 0]) {
+        for (let offset = 0; offset < engines.length; offset++) {
+            const index = (i + offset) % engines.length;
             const engine = engines[index];
             const result = run(engine, corpus);
             if (result.sha256 !== warmups[index].sha256) {
@@ -64,12 +75,18 @@ function compare(corpus) {
         const { sha256, bytes, clones } = warmups[index];
         return [engine, { cli, tokenize, cliMedianMs: median(cli), tokenizeMedianMs: median(tokenize), sha256, bytes, clones }];
     });
-    const { typescript, oxc } = Object.fromEntries(metrics);
-    const reportMatches = typescript.sha256 === oxc.sha256;
-    process.stderr.write(
-        `${corpus}: tokens ${typescript.tokenizeMedianMs} → ${oxc.tokenizeMedianMs} ms, CLI ${typescript.cliMedianMs} → ${oxc.cliMedianMs} ms, report ${reportMatches ? 'matches' : 'differs'}\n`
-    );
-    return { corpus, typescript, oxc, reportMatches };
+    const results = Object.fromEntries(metrics);
+    const baseline = results[engines[0]];
+    const comparisons = engines.slice(1);
+    const reportMatches = comparisons.every((engine) => baseline.sha256 === results[engine].sha256);
+    for (const engine of comparisons) {
+        const native = results[engine];
+        const matches = baseline.sha256 === native.sha256;
+        process.stderr.write(
+            `${corpus} ${engine}: tokens ${baseline.tokenizeMedianMs} → ${native.tokenizeMedianMs} ms, CLI ${baseline.cliMedianMs} → ${native.cliMedianMs} ms, report ${matches ? 'matches' : 'differs'}\n`
+        );
+    }
+    return { corpus, ...results, reportMatches };
 }
 
 try {
