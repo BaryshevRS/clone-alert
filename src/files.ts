@@ -59,7 +59,7 @@ export function collectFiles(
 }
 
 export function toPosix(value: string): string {
-    return value.split(path.sep).join('/');
+    return path.sep === '/' ? value : value.split(path.sep).join('/');
 }
 
 function isExcluded(filePath: string, matchers: RegExp[]): boolean {

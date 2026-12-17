@@ -1,0 +1,72 @@
+# Clone-alert performance measurements
+
+## Faster hash grouping and token positions
+
+The optimized CLI sorts hashes and token indices together in three radix passes, reuses the current line when mapping token offsets, and skips path conversion on POSIX. Both builds used TypeScript 7.1.0-beta. The baseline was `19ec84d`.
+
+Measured on Apple M1, macOS 26.5.2 arm64, Node 25.9.0. [Benchmark script](../scripts/benchmark-ts-versions.mjs)
+
+The table gives median elapsed time for the full CLI process, including startup and writing the `ai` report. Each build ran once as a warm-up and five times per corpus in alternating order, with `.ts` files and a 50-token minimum.
+
+| Corpus | Baseline | Optimized | Speedup |
+| --- | ---: | ---: | ---: |
+| NestJS | 517 ms | 457 ms | 1.13× |
+| Angular Components | 986 ms | 879 ms | 1.12× |
+| Playwright | 1,639 ms | 1,273 ms | 1.29× |
+| Next.js | 3,829 ms | 2,830 ms | 1.35× |
+| Nx | 6,342 ms | 4,197 ms | 1.51× |
+
+Report SHA-256 matched across builds and with the November references on all five corpora. An additional XML comparison on Angular CDK Table with a 20-token minimum and identifier and literal normalization produced 1,336 duplicate groups and byte-identical reports.
+
+## Stage breakdown on TypeScript 7.1 beta
+
+Measured on 2026-12-17 at `19ec84d`, Apple M1, macOS 26.5.2 arm64, Node 25.9.0. Each corpus ran once as a warm-up and five times in fresh Node processes. The timer starts at CLI `main()` after module loading. All runs used `--extensions ts --minimum-tokens 50 --format ai --no-gitignore --no-config --no-fail-on-violation`, with output redirected to a file. SHA-256 matched the November TypeScript 7.1 reports for all five corpora.
+
+| Corpus | Files | Tokenization | Store tokens | Match engine | Full scan and report | Match-engine share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NestJS | 1,673 | 175 ms | 29 ms | 37 ms | 326 ms | 11% |
+| Angular Components | 2,335 | 437 ms | 100 ms | 152 ms | 925 ms | 16% |
+| Playwright | 1,258 | 633 ms | 155 ms | 486 ms | 1,591 ms | 31% |
+| Next.js | 4,874 | 840 ms | 236 ms | 1,008 ms | 3,760 ms | 27% |
+| Nx | 4,358 | 1,754 ms | 632 ms | 3,360 ms | 7,557 ms | 44% |
+
+Each timing is a median. Tokenization wraps `tokenizeTypeScript`, storage wraps `CpdCore.addFile`, and the match engine wraps `CpdCore.analyze`. The full timing also includes walking the tree, reading source files, and writing the report.
+
+On Nx, halving the match-engine time would reduce the full run from 7.56 to 5.88 s (1.29×) with the other stages held constant. The same calculation gives 1.06–1.18× on the other four corpora. Those are projections before any costs of crossing a native boundary.
+
+A separate V8 sampling run identified `radixSortByHash` as the largest named function inside the match engine on Nx (937 ms of samples) and Next.js (349 ms). Tokenization samples also identified per-token line/column lookup (461 ms on Nx and 185 ms on Next.js). The profile highlighted repeated path conversion in the CLI and file walk (713 ms on Nx and 645 ms on Next.js). These profile samples are separate from the median stage timings above.
+
+## Measurements by stage
+
+These are historical before-and-after measurements recorded in the corresponding commits. The Playwright stage timings come from different revisions, so they cannot be summed into a breakdown of one run.
+
+| Stage | Corpus | Change | Before → after | Source |
+| --- | --- | --- | --- | --- |
+| Tokenization | Playwright | Used a line map in place of building an AST for token positions | Minimum 2,615 → 1,536 ms (−41%) | [`cce1dec`](https://github.com/BaryshevRS/clone-alert/commit/cce1decad05fc2c56391aabd69643dcdf0a477f0) |
+| Match engine | Playwright | Replaced comparator-based grouping with radix sort | Minimum 4,629 → 3,572 ms | [`40709c5`](https://github.com/BaryshevRS/clone-alert/commit/40709c542cc648e4b359680997c0ad001807c3f1) |
+| Match engine | Playwright | Cached sorted match positions | Median 4,775 → 2,891 ms (−39%). Minimum 3,427 → 2,631 ms (−23%) | [`020c2e4`](https://github.com/BaryshevRS/clone-alert/commit/020c2e430dd9f86bc0eb482cd4eb355e1abc486a) |
+
+Each of these Playwright comparisons produced byte-identical reports.
+
+## Full CLI measurements
+
+- **Normalize mode.** After changes to match collection and report streaming, five ng-bootstrap packages at a 50-token minimum went from 236 to 7 s and from 5.8 GB to 238 MB of peak memory. Angular Components at a 500-token minimum went from running out of memory above 12 GB to finishing in 6.3 s with 756 MB of peak memory. [Commit `63a0594`](https://github.com/BaryshevRS/clone-alert/commit/63a05943b988857b7c9e4097567b232e9cb82035)
+- **PMD CPD comparison.** Five TypeScript corpora with wall time, peak memory, and report hashes. PMD timings include JVM startup. [Raw results and commands](pmd-cpd-2026-11-18.json)
+
+### TypeScript 6.0.3 → 7.1.0-beta
+
+Five timed runs per version, alternating execution order after one warm-up per version. Apple M1, macOS arm64, Node 25.9.0. Each scan used `.ts` files, a 50-token minimum, and the `ai` report format. Report SHA-256 hashes matched for each corpus.
+
+| Corpus | TS 6.0.3 median | TS 7.1.0-beta median | Speedup |
+| --- | ---: | ---: | ---: |
+| NestJS | 699 ms | 451 ms | 1.55× |
+| Angular Components | 1,663 ms | 992 ms | 1.68× |
+| Playwright | 2,548 ms | 1,662 ms | 1.53× |
+| Next.js | 4,823 ms | 3,789 ms | 1.27× |
+| Nx | 8,080 ms | 6,442 ms | 1.25× |
+
+[Raw samples and report hashes](ts7.1-beta-vs-ts6.0.3-2026-11-18.json) · [Benchmark script](../scripts/benchmark-ts-versions.mjs)
+
+## Angular inline templates and tsrs
+
+The recorded measurements cover full runs on Angular corpora. There is no separate timing here for the source-file parse used to extract inline templates, or an A/B comparison with `tsrs`. To evaluate this path, isolate inline-template extraction and compare both backends on the same corpus with identical clone reports.

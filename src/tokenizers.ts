@@ -293,16 +293,23 @@ interface LineMap {
 
 function createLineMap(source: string): LineMap {
     const lineStarts = ts.computeLineStarts(source);
+    let line = 0;
     return {
         getLineAndCharacterOfPosition(pos) {
-            let low = 0;
-            let high = lineStarts.length - 1;
-            while (low < high) {
-                const mid = (low + high + 1) >>> 1;
-                if (lineStarts[mid] <= pos) low = mid;
-                else high = mid - 1;
+            // Token positions normally come in source order.
+            if (pos >= lineStarts[line]) {
+                while (line + 1 < lineStarts.length && lineStarts[line + 1] <= pos) line++;
+            } else {
+                let low = 0;
+                let high = line - 1;
+                while (low < high) {
+                    const mid = (low + high + 1) >>> 1;
+                    if (lineStarts[mid] <= pos) low = mid;
+                    else high = mid - 1;
+                }
+                line = low;
             }
-            return { line: low, character: pos - lineStarts[low] };
+            return { line, character: pos - lineStarts[line] };
         },
     };
 }

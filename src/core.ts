@@ -229,27 +229,16 @@ export class CpdCore {
         const { markIndices, markHashes, markCount } = this.hash();
         if (markCount === 0) return [];
 
-        // Group by equal hash. This used to be a comparator sort over a boxed
-        // number[] — the most expensive part of the core (O(n log n) with a
-        // megamorphic closure over 3.4M items). Now it is a stable LSD radix sort
-        // by the 32-bit hash on a Uint32Array: O(n) linear passes, no closures, no
-        // boxing. markIndices is strictly decreasing (hash() walks right-to-left),
-        // so the initial permutation by ascending index is a reversal; radix
-        // stability preserves ascending index within an equal hash (required by
-        // MatchCollector.collect).
-        const order = radixSortByHash(markHashes, markCount);
+        const sorted = sortMarksByHash(markHashes, markIndices, markCount);
 
         const collector = new MatchCollector(this, this.minTileSize);
         let start = 0;
         while (start < markCount) {
-            const h = markHashes[order[start]];
+            const hash = sorted.hashes[start];
             let end = start + 1;
-            while (end < markCount && markHashes[order[end]] === h) end++;
+            while (end < markCount && sorted.hashes[end] === hash) end++;
             if (end - start > 1) {
-                // The run is already sorted by ascending index (the sort tie-break).
-                const group = new Int32Array(end - start);
-                for (let k = start; k < end; k++) group[k - start] = markIndices[order[k]];
-                collector.collect(group);
+                collector.collect(sorted.indices.subarray(start, end));
             }
             start = end;
         }
@@ -321,36 +310,57 @@ function growInt32(src: Int32Array, capacity: number): Int32Array<ArrayBuffer> {
     return dst;
 }
 
-// Stable LSD radix sort of the permutation [0..count) by key markHashes[pos].
-// Order is by ascending signed hash; on equal hashes stability preserves the
-// order of the starting permutation. We start from positions in descending order
-// (count-1..0): because markHashes/markIndices run by descending token index,
-// this yields ascending index within every equal-hash group. 4 byte passes
-// instead of an O(n log n) comparator over a boxed number[].
-function radixSortByHash(markHashes: Int32Array, count: number): Uint32Array {
-    // Signed int32 -> monotonic uint32 (flip the top bit) so the byte-wise radix
-    // produces a correct signed order.
-    const keys = new Uint32Array(count);
-    for (let i = 0; i < count; i++) keys[i] = (markHashes[i] ^ 0x80000000) >>> 0;
-
-    let src = new Uint32Array(count);
-    for (let i = 0; i < count; i++) src[i] = count - 1 - i;
-    let dst = new Uint32Array(count);
-    const counts = new Int32Array(257);
-
-    for (let shift = 0; shift < 32; shift += 8) {
-        counts.fill(0);
-        for (let i = 0; i < count; i++) counts[((keys[src[i]] >>> shift) & 0xff) + 1]++;
-        for (let b = 0; b < 256; b++) counts[b + 1] += counts[b];
-        for (let i = 0; i < count; i++) {
-            const p = src[i];
-            dst[counts[(keys[p] >>> shift) & 0xff]++] = p;
-        }
-        const tmp = src;
-        src = dst;
-        dst = tmp;
+// Stable radix sort over 11, 11, and 10 bits. Compute all three histograms in
+// one scan, then move hashes alongside indices for sequential reads in each
+// pass. The second pass reuses the input buffers, which the caller no longer needs.
+function sortMarksByHash(
+    hashes: Int32Array,
+    indices: Int32Array,
+    count: number
+): { hashes: Int32Array; indices: Int32Array } {
+    const low = new Uint32Array(2048);
+    const middle = new Uint32Array(2048);
+    const high = new Uint32Array(1024);
+    for (let i = 0; i < count; i++) {
+        const hash = hashes[i];
+        low[hash & 2047]++;
+        middle[(hash >>> 11) & 2047]++;
+        // Flip the sign bit to sort signed hashes in ascending order.
+        high[(hash ^ 0x80000000) >>> 22]++;
     }
-    return src;
+
+    for (const counts of [low, middle, high]) {
+        let start = 0;
+        for (let i = 0; i < counts.length; i++) {
+            const size = counts[i];
+            counts[i] = start;
+            start += size;
+        }
+    }
+
+    const sortedHashes = new Int32Array(count);
+    const sortedIndices = new Int32Array(count);
+    // hash() emits descending token indices. Reverse them in the first
+    // scatter so equal hashes keep ascending indices through all three passes.
+    for (let i = count - 1; i >= 0; i--) {
+        const hash = hashes[i];
+        const dest = low[hash & 2047]++;
+        sortedHashes[dest] = hash;
+        sortedIndices[dest] = indices[i];
+    }
+    for (let i = 0; i < count; i++) {
+        const hash = sortedHashes[i];
+        const dest = middle[(hash >>> 11) & 2047]++;
+        hashes[dest] = hash;
+        indices[dest] = sortedIndices[i];
+    }
+    for (let i = 0; i < count; i++) {
+        const hash = hashes[i];
+        const dest = high[(hash ^ 0x80000000) >>> 22]++;
+        sortedHashes[dest] = hash;
+        sortedIndices[dest] = indices[i];
+    }
+    return { hashes: sortedHashes, indices: sortedIndices };
 }
 
 // Is there a mark with token index in [lo, hi], other than `excl`? `marks` is
