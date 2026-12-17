@@ -1,0 +1,233 @@
+{
+  "date": "2026-12-17",
+  "baseline": "00353b4",
+  "typescript": "7.1.0-beta",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "node": "v25.9.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M1",
+  "runs": 5,
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "cli": {
+        "typescriptMs": [
+          416,
+          427,
+          424,
+          408,
+          423
+        ],
+        "rustMs": [
+          392,
+          377,
+          380,
+          382,
+          404
+        ],
+        "typescriptMedianMs": 423,
+        "rustMedianMs": 382,
+        "speedup": 1.11,
+        "reportSha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "reportBytes": 229973
+      },
+      "kernel": {
+        "typescriptMs": [
+          26,
+          26,
+          62,
+          27,
+          78
+        ],
+        "rustMs": [
+          7,
+          6,
+          7,
+          7,
+          7
+        ],
+        "typescriptMedianMs": 27,
+        "rustMedianMs": 7,
+        "speedup": 3.86,
+        "matchSha256": "e0287baae2c144070f1aaa5e448edeaff92963e82c371f489fedb417233c3daa"
+      }
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "cli": {
+        "typescriptMs": [
+          834,
+          824,
+          817,
+          830,
+          978
+        ],
+        "rustMs": [
+          780,
+          761,
+          752,
+          767,
+          788
+        ],
+        "typescriptMedianMs": 830,
+        "rustMedianMs": 767,
+        "speedup": 1.08,
+        "reportSha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "reportBytes": 1187245
+      },
+      "kernel": {
+        "typescriptMs": [
+          60,
+          70,
+          72,
+          76,
+          73
+        ],
+        "rustMs": [
+          29,
+          26,
+          29,
+          28,
+          27
+        ],
+        "typescriptMedianMs": 72,
+        "rustMedianMs": 28,
+        "speedup": 2.57,
+        "matchSha256": "1a81426fc2e59af2974a9708e83e3d9d05732998667668780d5583841d6fd233"
+      }
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "cli": {
+        "typescriptMs": [
+          2110,
+          1332,
+          1325,
+          1360,
+          1334
+        ],
+        "rustMs": [
+          1311,
+          1142,
+          1085,
+          1111,
+          1077
+        ],
+        "typescriptMedianMs": 1334,
+        "rustMedianMs": 1111,
+        "speedup": 1.2,
+        "reportSha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "reportBytes": 5448434
+      },
+      "kernel": {
+        "typescriptMs": [
+          279,
+          274,
+          272,
+          273,
+          272
+        ],
+        "rustMs": [
+          106,
+          103,
+          104,
+          105,
+          104
+        ],
+        "typescriptMedianMs": 273,
+        "rustMedianMs": 104,
+        "speedup": 2.63,
+        "matchSha256": "652c868310a2355f79b61c41f756c8db9bd5b367a95909010d7a4d4e0e6cef0c"
+      }
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "cli": {
+        "typescriptMs": [
+          2770,
+          2964,
+          3343,
+          3052,
+          2626
+        ],
+        "rustMs": [
+          2619,
+          2684,
+          2690,
+          2570,
+          2325
+        ],
+        "typescriptMedianMs": 2964,
+        "rustMedianMs": 2619,
+        "speedup": 1.13,
+        "reportSha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "reportBytes": 36901639
+      },
+      "kernel": {
+        "typescriptMs": [
+          634,
+          650,
+          732,
+          639,
+          623
+        ],
+        "rustMs": [
+          290,
+          304,
+          286,
+          286,
+          282
+        ],
+        "typescriptMedianMs": 639,
+        "rustMedianMs": 286,
+        "speedup": 2.23,
+        "matchSha256": "0d4248108ce0e38860b1f99be16cbfb6f9f306d7194d1744a91c10437cb49314"
+      }
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "cli": {
+        "typescriptMs": [
+          4417,
+          4061,
+          4123,
+          4067,
+          4203
+        ],
+        "rustMs": [
+          3086,
+          3063,
+          3021,
+          3076,
+          3082
+        ],
+        "typescriptMedianMs": 4123,
+        "rustMedianMs": 3076,
+        "speedup": 1.34,
+        "reportSha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "reportBytes": 40057610
+      },
+      "kernel": {
+        "typescriptMs": [
+          1440,
+          1477,
+          1458,
+          1445,
+          1550
+        ],
+        "rustMs": [
+          587,
+          560,
+          566,
+          587,
+          635
+        ],
+        "typescriptMedianMs": 1458,
+        "rustMedianMs": 587,
+        "speedup": 2.48,
+        "matchSha256": "a5a3c7c3805b49e76aae90ac7284af29ffbc17d8155982dc1808aac46ddd8f22"
+      }
+    }
+  ]
+}

@@ -1,5 +1,54 @@
 # Clone-alert performance measurements
 
+## Rust match engine experiment
+
+The experimental CLI uses the TypeScript tokenizer and token store. It passes
+the token ID column to Rust by reference through Node-API. Rust hashes token
+windows, groups marks, collects matches, and sorts the results. The bridge
+returns the match lengths and token indices to the existing JavaScript reporter.
+
+Measured on 2026-12-17 on Apple M1, macOS 26.5.2 arm64, Node 25.9.0, and
+Rust 1.100.1 (`opt-level=3`). The TypeScript baseline was `00353b4` with
+TypeScript 7.1.0-beta. [Raw samples and hashes](rust-core/results-2026-12-17.json)
+
+| Corpus | CLI TypeScript → Rust | CLI speedup | Match engine TypeScript → Rust | Engine speedup |
+| --- | ---: | ---: | ---: | ---: |
+| NestJS | 423 → 382 ms | 1.11× | 27 → 7 ms | 3.86× |
+| Angular Components | 830 → 767 ms | 1.08× | 72 → 28 ms | 2.57× |
+| Playwright | 1,334 → 1,111 ms | 1.20× | 273 → 104 ms | 2.63× |
+| Next.js | 2,964 → 2,619 ms | 1.13× | 639 → 286 ms | 2.23× |
+| Nx | 4,123 → 3,076 ms | 1.34× | 1,458 → 587 ms | 2.48× |
+
+Both timings are medians of five alternating runs after one warm-up per engine
+and corpus. The CLI times fresh processes and includes file discovery, tokenization,
+and writing the `ai` report. The engine timing reuses the same in-memory tokens
+and includes the native call and JavaScript match construction. The engine runner
+collects garbage before each timed run. Both benchmarks use only `.ts` files,
+a 50-token minimum, and disable gitignore filtering.
+
+All five CLI reports matched byte-for-byte, and both engines returned the same
+ordered match indices in the kernel benchmark.
+
+Build and compare on macOS with Rust, Clang, and the headers for the installed
+Node.js binary.
+
+```sh
+pnpm run build
+mkdir -p bench/rust-core-build
+rustc --edition=2024 --crate-type staticlib -C opt-level=3 -C panic=abort \
+  benchmarks/rust-core/core.rs -o bench/rust-core-build/libclone_alert_rust.a
+node_include="$(node -p 'require("node:path").resolve(process.execPath, "../../include/node")')"
+clang -Wall -Wextra -Werror -bundle -undefined dynamic_lookup -I "$node_include" \
+  benchmarks/rust-core/bridge.c bench/rust-core-build/libclone_alert_rust.a \
+  -o bench/rust-core-build/rust-core.node
+node scripts/benchmark-ts-versions.mjs dist/cli.js benchmarks/rust-core/cli.cjs \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+node --expose-gc benchmarks/rust-core/kernel.cjs \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+```
+
 ## Faster hash grouping and token positions
 
 The optimized CLI sorts hashes and token indices together in three radix passes, reuses the current line when mapping token offsets, and skips path conversion on POSIX. Both builds used TypeScript 7.1.0-beta. The baseline was `19ec84d`.
