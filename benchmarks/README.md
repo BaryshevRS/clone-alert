@@ -1,5 +1,54 @@
 # Clone-alert performance measurements
 
+## Oxc tokenizer experiment
+
+The experimental adapter uses `oxc_parser` 0.163.0 with token collection enabled.
+It converts byte offsets to UTF-16, projects tokens into the existing CPD format,
+and preserves PMD-style template atoms and the TypeScript scanner's splitting of
+greater-than operators. It falls back to the existing scanner on parser errors
+and regex cases where Oxc's parser and the current scanner may disagree.
+This experiment covers only the default tokenization mode for `.ts` files.
+
+| Corpus | Files | Tokens | TypeScript fallbacks | Tokenization, TypeScript → Oxc | Full CLI, TypeScript → Oxc |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NestJS | 1,673 | 619,368 | 0 | 184.24 → 75.95 ms (2.43×) | 512.53 → 395.91 ms (1.29×) |
+| Angular Components | 2,335 | 2,091,892 | 0 | 440.70 → 230.09 ms (1.92×) | 1,006.31 → 793.52 ms (1.27×) |
+| Playwright | 1,258 | 3,396,656 | 5 | 566.26 → 320.03 ms (1.77×) | 1,412.94 → 1,185.77 ms (1.19×) |
+| Next.js | 4,874 | 4,934,423 | 7 | 777.68 → 437.36 ms (1.78×) | 3,261.60 → 2,841.43 ms (1.15×) |
+| Nx | 4,358 | 13,666,185 | 3 | 1,356.05 → 754.86 ms (1.80×) | 4,779.16 → 4,004.97 ms (1.19×) |
+
+Token text, order, and start and end coordinates matched for all 24,708,524
+tokens across 14,498 files. Oxc handled 14,483 files. The adapter fell back on
+14 regex cases and one fatal parse. The five `ai` reports matched byte-for-byte,
+including the November reference hashes.
+
+The measurements use medians of five alternating runs in fresh processes
+after one warm-up per tokenizer. Tokenization includes the native call, offset
+conversion, CPD token construction, and any fallback. Both CLIs used the
+standard match engine at `50de374`, a 50-token minimum, and gitignore filtering
+disabled. Apple M1, macOS 26.5.2 arm64, Node 25.9.0, Rust 1.100.1, and
+TypeScript 7.1.0-beta. [Raw samples, token counts, and report hashes](oxc-tokenizer/results-2026-12-17.json)
+
+On macOS, with Rust, Cargo, Clang, and the headers from the installed Node.js,
+run the following from the repository root.
+
+```sh
+pnpm run build
+cargo build --release --locked --manifest-path benchmarks/oxc-tokenizer/Cargo.toml \
+  --target-dir bench/oxc-tokenizer-build
+node_include="$(node -p 'require("node:path").resolve(process.execPath, "../../include/node")')"
+clang -Wall -Wextra -Werror -bundle -undefined dynamic_lookup -I "$node_include" \
+  benchmarks/oxc-tokenizer/bridge.c \
+  bench/oxc-tokenizer-build/release/libclone_alert_oxc_tokenizer.a \
+  -o bench/oxc-tokenizer-build/oxc-tokenizer.node
+node benchmarks/oxc-tokenizer/parity.cjs \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+node benchmarks/oxc-tokenizer/benchmark.cjs \
+  bench/repos/nest bench/repos/angular-components bench/repos/playwright \
+  bench/repos/nextjs bench/repos/nx
+```
+
 ## Rust match engine experiment
 
 The experimental CLI uses the TypeScript tokenizer and token store. It passes
