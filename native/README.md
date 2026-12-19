@@ -5,6 +5,8 @@ The main `clone-alert` package lists six optional packages in the
 the platform and architecture it supports. Linux packages declare glibc.
 The native addon is built and packaged in GitHub Actions. npm installs the
 matching addon without compiling it.
+The addon uses the tsrs `plain-ptrs` feature so it can share an address space
+with Node without reserving a fixed arena range.
 
 [Native npm packages](../.github/workflows/native-pack.yml) builds and tests
 tarballs on Windows x64 and ARM64, Mac x64 and ARM64, and glibc Linux x64 and
@@ -24,4 +26,5 @@ approve the six staged packages in npm. For each new package, configure npm
 Trusted Publishing to allow direct publishes from
 `BaryshevRS/clone-alert`, workflow `release-please.yml`. Dispatch the same
 tag with `bootstrap` disabled to verify and publish the main package.
-Subsequent releases use Trusted Publishing for all packages.
+Enable both direct publishing and dist-tag management for the main package's
+trusted publisher. Subsequent releases use Trusted Publishing for all packages.

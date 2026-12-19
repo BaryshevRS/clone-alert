@@ -9,7 +9,7 @@ path = "tokens.rs"
 crate-type = ["staticlib"]
 
 [features]
-combined-addon = []
+combined-addon = ["tsrs_core/plain-ptrs"]
 
 [dependencies]
 tsrs_ast = "=7.1.0-beta.tsrs9"
