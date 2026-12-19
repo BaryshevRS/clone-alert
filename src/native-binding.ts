@@ -15,7 +15,7 @@ function loadNativeBinding(): NativeBinding | undefined {
             const report = process.report.getReport() as { header: { glibcVersionRuntime?: string } };
             if (!report.header.glibcVersionRuntime) return;
         }
-        const binding: Partial<NativeBinding> = require(`@baryshevrs/clone-alert-${target}`);
+        const binding: Partial<NativeBinding> = require(`@clone-alert/${target}`);
         if (typeof binding.scan === 'function' && typeof binding.analyze === 'function') {
             return binding as NativeBinding;
         }

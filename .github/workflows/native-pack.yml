@@ -85,11 +85,12 @@ jobs:
         run: |
           node scripts/smoke-native.cjs release-packages/smoke-24
           mkdir -p release-packages/smoke-fallback
+          version="$(node -p "require('./package.json').version")"
           npm install --prefix release-packages/smoke-fallback --ignore-scripts --omit=optional \
-            --no-audit --no-package-lock --legacy-peer-deps release-packages/tarballs/clone-alert-*.tgz
+            --no-audit --no-package-lock --legacy-peer-deps "release-packages/tarballs/clone-alert-$version.tgz"
           node scripts/smoke-native.cjs release-packages/smoke-fallback --fallback
       - uses: actions/upload-artifact@v4
         with:
           name: npm-${{ matrix.target }}
-          path: release-packages/tarballs/baryshevrs-clone-alert-*.tgz
+          path: release-packages/tarballs/clone-alert-${{ matrix.target }}-*.tgz
           if-no-files-found: error
