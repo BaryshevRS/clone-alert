@@ -1,4 +1,4 @@
-import { cpSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -45,9 +45,20 @@ if (target === 'main') {
         cpu: [cpu],
         ...libc,
         main: 'clone_alert.node',
-        files: ['clone_alert.node', 'LICENSE'],
+        files: ['clone_alert.node', 'LICENSE', 'THIRD_PARTY_LICENSES.txt'],
     };
     copyFileSync(path.join(root, 'native/build/Release/clone_alert.node'), path.join(directory, 'clone_alert.node'));
+    const cargoMetadata = JSON.parse(readFileSync(path.join(root, 'release-packages/cargo-metadata.json'), 'utf8'));
+    const notices = cargoMetadata.packages.filter((dependency) => dependency.source).map((dependency) => {
+        const source = path.dirname(dependency.manifest_path);
+        const files = readdirSync(source, { withFileTypes: true })
+            .filter((entry) => entry.isFile() && /^(?:licen[cs]e|notice|copying)(?:[._-]|$)/i.test(entry.name))
+            .map((entry) => entry.name);
+        if (dependency.license_file && !files.includes(dependency.license_file)) files.push(dependency.license_file);
+        const heading = `${dependency.name} ${dependency.version} (${dependency.license ?? 'see license text'})`;
+        return [heading, ...files.sort().map((file) => readFileSync(path.join(source, file), 'utf8'))].join('\n\n');
+    });
+    writeFileSync(path.join(directory, 'THIRD_PARTY_LICENSES.txt'), `${notices.join('\n\n---\n\n')}\n`);
 }
 copyFileSync(path.join(root, 'LICENSE'), path.join(directory, 'LICENSE'));
 writeFileSync(path.join(directory, 'package.json'), `${JSON.stringify(contents, null, 2)}\n`);

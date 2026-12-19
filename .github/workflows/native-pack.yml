@@ -60,12 +60,15 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal
           cargo +1.100.1 build --release --locked --features combined-addon \
             --manifest-path benchmarks/tsrs-tokenizer/Cargo.toml --target-dir native/target
+          mkdir -p release-packages/tarballs
+          cargo +1.100.1 metadata --locked --format-version 1 --features combined-addon \
+            --manifest-path benchmarks/tsrs-tokenizer/Cargo.toml > release-packages/cargo-metadata.json
           npm exec --yes --package=node-gyp@13.2.0 -- node-gyp rebuild --directory native
+          node -e 'const addon = require("./native/build/Release/clone_alert.node"); console.log(Object.keys(addon))'
           pnpm install --frozen-lockfile
           pnpm run build
           node scripts/pack-native.mjs "$NATIVE_TARGET"
           node scripts/pack-native.mjs main
-          mkdir -p release-packages/tarballs
           npm pack "./release-packages/$NATIVE_TARGET" --ignore-scripts --pack-destination release-packages/tarballs
           npm pack ./release-packages/main --ignore-scripts --pack-destination release-packages/tarballs
       - name: Test packaged binary on Node 24

@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { createRequire } = require('node:module');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
@@ -8,6 +9,12 @@ const entry = require.resolve('clone-alert', { paths: [cwd] });
 const bin = path.join(path.dirname(entry), 'cli.js');
 const bindingPath = path.join(path.dirname(entry), 'native-binding.js');
 const expected = process.argv[3] !== '--fallback';
+if (expected) {
+    const target = `${process.platform}-${process.arch}${process.platform === 'linux' ? '-gnu' : ''}`;
+    const addon = createRequire(entry)(`@baryshevrs/clone-alert-${target}`);
+    assert.equal(typeof addon.scan, 'function');
+    assert.equal(typeof addon.analyze, 'function');
+}
 const { nativeBinding } = require(bindingPath);
 assert.equal(Boolean(nativeBinding), expected, 'Unexpected native addon selection');
 const files = path.join(cwd, 'shared подкаталог');
