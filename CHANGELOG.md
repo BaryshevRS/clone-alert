@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0](https://github.com/BaryshevRS/clone-alert/compare/v2.0.0...v2.1.0) (2026-12-19)
+
+
+### Features
+
+* ship native scanner and match engine on npm ([e116c20](https://github.com/BaryshevRS/clone-alert/commit/e116c201595117539c8adf798f8edee2a4413669))
+
+
+### Bug Fixes
+
+* publish native packages under clone-alert scope ([66024d1](https://github.com/BaryshevRS/clone-alert/commit/66024d17a553638dc04e867b6fc54109e83ef19b))
+
 ## [2.0.0](https://github.com/BaryshevRS/clone-alert/compare/v1.1.5...v2.0.0) (2026-11-19)
 
 
