@@ -6,6 +6,17 @@ const { loadTokenizer } = require('./tokenizer.cjs');
 const engineOption = process.argv[2]?.startsWith('--') ? process.argv[2].slice(2) : undefined;
 const candidate = engineOption ?? 'oxc';
 const corpora = process.argv.slice(engineOption ? 3 : 2);
+let extensionList = 'ts';
+const options = {};
+while (corpora[0]?.startsWith('--')) {
+    const option = corpora.shift();
+    if (option.startsWith('--extensions=')) extensionList = option.slice('--extensions='.length);
+    else if (option === '--ignore-identifiers') options.ignoreIdentifiers = true;
+    else if (option === '--ignore-literals') options.ignoreLiterals = true;
+    else if (option === '--no-pmd-typescript-compatibility') options.pmdTypescriptCompatibility = false;
+    else throw new Error(`Unknown option ${option}`);
+}
+const extensions = new Set(extensionList.split(',').map((ext) => `.${ext}`));
 const tokenize = loadTokenizer(candidate);
 
 function compareStart(a, b) {
@@ -18,8 +29,8 @@ function equal(a, b) {
 }
 
 function compare(corpus) {
-    const files = collectFiles([path.resolve(corpus)], new Set(['.ts']), [], false);
-    if (files.length === 0) throw new Error(`No TypeScript files in ${corpus}`);
+    const files = collectFiles([path.resolve(corpus)], extensions, [], false);
+    if (files.length === 0) throw new Error(`No files with extensions ${[...extensions].join(', ')} in ${corpus}`);
     const result = {
         corpus, engine: candidate, files: files.length, nativeFiles: 0, diagnosticFiles: 0, fatalFiles: 0,
         unsupportedFiles: 0, regexpFallbacks: 0, identicalNativeFiles: 0, identicalFiles: 0,
@@ -28,9 +39,9 @@ function compare(corpus) {
     for (const file of files) {
         const source = fs.readFileSync(file, 'utf8');
         const scriptKind = scriptKindFor(path.extname(file));
-        const expected = tokenizeTypeScript(file, source, {}, scriptKind);
+        const expected = tokenizeTypeScript(file, source, options, scriptKind);
         let parseMode;
-        const actual = tokenize(file, source, {}, scriptKind, (mode, diagnostics) => {
+        const actual = tokenize(file, source, options, scriptKind, (mode, diagnostics) => {
             parseMode = mode;
             if (diagnostics) result.diagnosticFiles++;
             if (mode === 'native') result.nativeFiles++;

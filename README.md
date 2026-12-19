@@ -54,6 +54,8 @@ npx clone-alert --minimum-tokens 50 --files src
 
 Requires **Node.js 22.13+**.
 
+The npm package automatically installs a prebuilt native addon on Windows and macOS (x64 and ARM64) and on glibc Linux (x64 and ARM64). It uses tsrs to scan TypeScript, JSX, and TSX and Rust to find duplicates. If the addon is unavailable, the built-in implementation runs automatically. Set `CLONE_ALERT_DISABLE_NATIVE=1` to select the built-in implementation explicitly.
+
 ## Quick start
 
 ```sh

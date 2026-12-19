@@ -1,0 +1,433 @@
+{
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M1",
+    "tsrsScanner": "7.1.0-beta.tsrs9",
+    "rustCoreCommit": "50de374"
+  },
+  "runs": 5,
+  "warmups": 1,
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "reportSha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+      "threads": {
+        "1": {
+          "elapsedMedianMs": 264.34,
+          "peakRssMedianBytes": 147128320,
+          "samples": [
+            {
+              "elapsedMs": 269.93,
+              "peakRssBytes": 147341312
+            },
+            {
+              "elapsedMs": 263.45,
+              "peakRssBytes": 147128320
+            },
+            {
+              "elapsedMs": 262.36,
+              "peakRssBytes": 147161088
+            },
+            {
+              "elapsedMs": 264.34,
+              "peakRssBytes": 145686528
+            },
+            {
+              "elapsedMs": 266.83,
+              "peakRssBytes": 145522688
+            }
+          ]
+        },
+        "2": {
+          "elapsedMedianMs": 248.42,
+          "peakRssMedianBytes": 159760384,
+          "samples": [
+            {
+              "elapsedMs": 248.42,
+              "peakRssBytes": 160448512
+            },
+            {
+              "elapsedMs": 246.57,
+              "peakRssBytes": 159760384
+            },
+            {
+              "elapsedMs": 247.95,
+              "peakRssBytes": 160661504
+            },
+            {
+              "elapsedMs": 255.53,
+              "peakRssBytes": 158318592
+            },
+            {
+              "elapsedMs": 249.78,
+              "peakRssBytes": 159727616
+            }
+          ]
+        },
+        "4": {
+          "elapsedMedianMs": 250.09,
+          "peakRssMedianBytes": 174735360,
+          "samples": [
+            {
+              "elapsedMs": 249.6,
+              "peakRssBytes": 173637632
+            },
+            {
+              "elapsedMs": 251.53,
+              "peakRssBytes": 174735360
+            },
+            {
+              "elapsedMs": 248.77,
+              "peakRssBytes": 175095808
+            },
+            {
+              "elapsedMs": 252.47,
+              "peakRssBytes": 174063616
+            },
+            {
+              "elapsedMs": 250.09,
+              "peakRssBytes": 175194112
+            }
+          ]
+        }
+      }
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "reportSha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+      "threads": {
+        "1": {
+          "elapsedMedianMs": 520.84,
+          "peakRssMedianBytes": 291192832,
+          "samples": [
+            {
+              "elapsedMs": 525.35,
+              "peakRssBytes": 291192832
+            },
+            {
+              "elapsedMs": 520.84,
+              "peakRssBytes": 288636928
+            },
+            {
+              "elapsedMs": 521.76,
+              "peakRssBytes": 290619392
+            },
+            {
+              "elapsedMs": 515.85,
+              "peakRssBytes": 291373056
+            },
+            {
+              "elapsedMs": 514.13,
+              "peakRssBytes": 291373056
+            }
+          ]
+        },
+        "2": {
+          "elapsedMedianMs": 470.15,
+          "peakRssMedianBytes": 322191360,
+          "samples": [
+            {
+              "elapsedMs": 490.17,
+              "peakRssBytes": 328089600
+            },
+            {
+              "elapsedMs": 474.22,
+              "peakRssBytes": 322207744
+            },
+            {
+              "elapsedMs": 470.15,
+              "peakRssBytes": 322191360
+            },
+            {
+              "elapsedMs": 468.12,
+              "peakRssBytes": 315146240
+            },
+            {
+              "elapsedMs": 465.14,
+              "peakRssBytes": 314769408
+            }
+          ]
+        },
+        "4": {
+          "elapsedMedianMs": 480.97,
+          "peakRssMedianBytes": 346095616,
+          "samples": [
+            {
+              "elapsedMs": 483.21,
+              "peakRssBytes": 346095616
+            },
+            {
+              "elapsedMs": 490.96,
+              "peakRssBytes": 346177536
+            },
+            {
+              "elapsedMs": 472.47,
+              "peakRssBytes": 341409792
+            },
+            {
+              "elapsedMs": 480.97,
+              "peakRssBytes": 346292224
+            },
+            {
+              "elapsedMs": 472.17,
+              "peakRssBytes": 340328448
+            }
+          ]
+        }
+      }
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "reportSha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+      "threads": {
+        "1": {
+          "elapsedMedianMs": 745.35,
+          "peakRssMedianBytes": 501399552,
+          "samples": [
+            {
+              "elapsedMs": 743.15,
+              "peakRssBytes": 501334016
+            },
+            {
+              "elapsedMs": 750.3,
+              "peakRssBytes": 501399552
+            },
+            {
+              "elapsedMs": 745.35,
+              "peakRssBytes": 502546432
+            },
+            {
+              "elapsedMs": 756.88,
+              "peakRssBytes": 501235712
+            },
+            {
+              "elapsedMs": 742.36,
+              "peakRssBytes": 501678080
+            }
+          ]
+        },
+        "2": {
+          "elapsedMedianMs": 692.51,
+          "peakRssMedianBytes": 557842432,
+          "samples": [
+            {
+              "elapsedMs": 691.7,
+              "peakRssBytes": 557219840
+            },
+            {
+              "elapsedMs": 703.65,
+              "peakRssBytes": 561659904
+            },
+            {
+              "elapsedMs": 690.71,
+              "peakRssBytes": 556662784
+            },
+            {
+              "elapsedMs": 692.51,
+              "peakRssBytes": 557842432
+            },
+            {
+              "elapsedMs": 717.75,
+              "peakRssBytes": 561807360
+            }
+          ]
+        },
+        "4": {
+          "elapsedMedianMs": 707.33,
+          "peakRssMedianBytes": 560496640,
+          "samples": [
+            {
+              "elapsedMs": 692.66,
+              "peakRssBytes": 561889280
+            },
+            {
+              "elapsedMs": 717.1,
+              "peakRssBytes": 562167808
+            },
+            {
+              "elapsedMs": 707.33,
+              "peakRssBytes": 558727168
+            },
+            {
+              "elapsedMs": 717.88,
+              "peakRssBytes": 560496640
+            },
+            {
+              "elapsedMs": 691.5,
+              "peakRssBytes": 560480256
+            }
+          ]
+        }
+      }
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "reportSha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+      "threads": {
+        "1": {
+          "elapsedMedianMs": 1877.02,
+          "peakRssMedianBytes": 793870336,
+          "samples": [
+            {
+              "elapsedMs": 1881.22,
+              "peakRssBytes": 794017792
+            },
+            {
+              "elapsedMs": 1875.65,
+              "peakRssBytes": 794771456
+            },
+            {
+              "elapsedMs": 1859.42,
+              "peakRssBytes": 793870336
+            },
+            {
+              "elapsedMs": 1881.43,
+              "peakRssBytes": 793427968
+            },
+            {
+              "elapsedMs": 1877.02,
+              "peakRssBytes": 793821184
+            }
+          ]
+        },
+        "2": {
+          "elapsedMedianMs": 1744.02,
+          "peakRssMedianBytes": 798572544,
+          "samples": [
+            {
+              "elapsedMs": 1744.02,
+              "peakRssBytes": 798195712
+            },
+            {
+              "elapsedMs": 1752.15,
+              "peakRssBytes": 796688384
+            },
+            {
+              "elapsedMs": 1732.98,
+              "peakRssBytes": 806748160
+            },
+            {
+              "elapsedMs": 1772.89,
+              "peakRssBytes": 809680896
+            },
+            {
+              "elapsedMs": 1698.85,
+              "peakRssBytes": 798572544
+            }
+          ]
+        },
+        "4": {
+          "elapsedMedianMs": 1707.01,
+          "peakRssMedianBytes": 811778048,
+          "samples": [
+            {
+              "elapsedMs": 1753.09,
+              "peakRssBytes": 813694976
+            },
+            {
+              "elapsedMs": 1706.05,
+              "peakRssBytes": 811417600
+            },
+            {
+              "elapsedMs": 1705.48,
+              "peakRssBytes": 811778048
+            },
+            {
+              "elapsedMs": 1721.78,
+              "peakRssBytes": 813318144
+            },
+            {
+              "elapsedMs": 1707.01,
+              "peakRssBytes": 811565056
+            }
+          ]
+        }
+      }
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "reportSha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+      "threads": {
+        "1": {
+          "elapsedMedianMs": 2445.32,
+          "peakRssMedianBytes": 1402421248,
+          "samples": [
+            {
+              "elapsedMs": 2411.63,
+              "peakRssBytes": 1401176064
+            },
+            {
+              "elapsedMs": 2427.13,
+              "peakRssBytes": 1400078336
+            },
+            {
+              "elapsedMs": 2445.32,
+              "peakRssBytes": 1472970752
+            },
+            {
+              "elapsedMs": 2467.69,
+              "peakRssBytes": 1402421248
+            },
+            {
+              "elapsedMs": 2488.48,
+              "peakRssBytes": 1402519552
+            }
+          ]
+        },
+        "2": {
+          "elapsedMedianMs": 2331.44,
+          "peakRssMedianBytes": 1410383872,
+          "samples": [
+            {
+              "elapsedMs": 2315.83,
+              "peakRssBytes": 1410990080
+            },
+            {
+              "elapsedMs": 2347.67,
+              "peakRssBytes": 1406763008
+            },
+            {
+              "elapsedMs": 2331.44,
+              "peakRssBytes": 1408942080
+            },
+            {
+              "elapsedMs": 2306.73,
+              "peakRssBytes": 1411514368
+            },
+            {
+              "elapsedMs": 2436.56,
+              "peakRssBytes": 1410383872
+            }
+          ]
+        },
+        "4": {
+          "elapsedMedianMs": 2362.91,
+          "peakRssMedianBytes": 1431863296,
+          "samples": [
+            {
+              "elapsedMs": 2383.83,
+              "peakRssBytes": 1428619264
+            },
+            {
+              "elapsedMs": 2322.43,
+              "peakRssBytes": 1427701760
+            },
+            {
+              "elapsedMs": 2310.35,
+              "peakRssBytes": 1433862144
+            },
+            {
+              "elapsedMs": 2362.91,
+              "peakRssBytes": 1434484736
+            },
+            {
+              "elapsedMs": 2364.61,
+              "peakRssBytes": 1431863296
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

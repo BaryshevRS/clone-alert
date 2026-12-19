@@ -48,7 +48,11 @@ static napi_value analyze(napi_env env, napi_callback_info info) {
     return result;
 }
 
+#ifdef CLONE_ALERT_COMBINED_ADDON
+napi_value clone_alert_register_analyze(napi_env env, napi_value exports) {
+#else
 static napi_value init(napi_env env, napi_value exports) {
+#endif
     napi_value method;
     if (napi_create_function(env, "analyze", NAPI_AUTO_LENGTH, analyze, NULL, &method) != napi_ok ||
         napi_set_named_property(env, exports, "analyze", method) != napi_ok) {
@@ -58,4 +62,6 @@ static napi_value init(napi_env env, napi_value exports) {
     return exports;
 }
 
+#ifndef CLONE_ALERT_COMBINED_ADDON
 NAPI_MODULE(NODE_GYP_MODULE_NAME, init)
+#endif

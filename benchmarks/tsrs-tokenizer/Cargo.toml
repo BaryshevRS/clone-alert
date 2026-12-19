@@ -8,6 +8,9 @@ publish = false
 path = "tokens.rs"
 crate-type = ["staticlib"]
 
+[features]
+combined-addon = []
+
 [dependencies]
 tsrs_ast = "=7.1.0-beta.tsrs9"
 tsrs_core = "=7.1.0-beta.tsrs9"

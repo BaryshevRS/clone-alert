@@ -8,6 +8,7 @@
  *
  * @packageDocumentation
  */
+import { nativeBinding } from './native-binding';
 
 /**
  * Normalization sentinel prefix, taken from the Unicode private-use area so it
@@ -225,6 +226,10 @@ export class CpdCore {
 
     public analyze(): Match[] {
         if (this.size < this.minTileSize) return [];
+        if (nativeBinding && Number.isInteger(this.minTileSize) && this.minTileSize > 0) {
+            const packed = nativeBinding.analyze(this.ids.subarray(0, this.size), this.minTileSize);
+            return this.unpackMatches(packed);
+        }
 
         const { markIndices, markHashes, markCount } = this.hash();
         if (markCount === 0) return [];
@@ -255,6 +260,27 @@ export class CpdCore {
             return a.marks[0].token.index - b.marks[0].token.index;
         });
 
+        return matches;
+    }
+
+    /** Convert the native engine's lengths and token indices to report matches. */
+    public unpackMatches(packed: Uint32Array): Match[] {
+        const entryAt = (index: number) => {
+            const entry = this.entryAt(index);
+            if (!entry) throw new RangeError(`Invalid native match token index ${index}`);
+            return entry;
+        };
+        const matches: Match[] = [];
+        for (let i = 0; i < packed.length; ) {
+            const length = packed[i++];
+            const count = packed[i++];
+            const end = i + count;
+            const first = new Mark(entryAt(packed[i++]));
+            const second = new Mark(entryAt(packed[i++]));
+            const match = new Match(length, first, second);
+            while (i < end) match.addMark(entryAt(packed[i++]));
+            matches.push(match);
+        }
         return matches;
     }
 

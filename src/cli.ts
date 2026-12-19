@@ -119,7 +119,9 @@ Examples:
   clone-alert src --baseline .clone-alert-baseline.json --fail-on-violation
 `;
 
-async function main(argv: string[]): Promise<number> {
+type FileScanner = (cpd: Cpd, files: readonly string[], options: CliOptions) => number | Promise<number>;
+
+async function main(argv: string[], scanFiles: FileScanner = scanFilesSequentially): Promise<number> {
     let options: CliOptions;
     try {
         options = parseArgs(argv, resolveConfig(argv));
@@ -159,6 +161,25 @@ async function main(argv: string[]): Promise<number> {
     }
 
     const cpd = new Cpd(options);
+    const scanExit = await scanFiles(cpd, files, options);
+    if (scanExit !== 0) return scanExit;
+
+    const matches = cpd.run();
+
+    if (options.baselinePath) {
+        try {
+            return await runWithBaseline(options, cpd, matches);
+        } catch (error) {
+            console.error(`clone-alert: ${(error as Error).message}`);
+            return 2;
+        }
+    }
+
+    await writeReport(options.format, cpd, matches);
+    return options.failOnViolation && matches.length > 0 ? 4 : 0;
+}
+
+function scanFilesSequentially(cpd: Cpd, files: readonly string[], options: CliOptions): number {
     // PMD's --skip-duplicate-files keys on basename + byte length, not content.
     const dupKeys = options.skipDuplicateFiles ? new Set<string>() : null;
     for (const file of files) {
@@ -180,19 +201,7 @@ async function main(argv: string[]): Promise<number> {
         }
     }
 
-    const matches = cpd.run();
-
-    if (options.baselinePath) {
-        try {
-            return await runWithBaseline(options, cpd, matches);
-        } catch (error) {
-            console.error(`clone-alert: ${(error as Error).message}`);
-            return 2;
-        }
-    }
-
-    await writeReport(options.format, cpd, matches);
-    return options.failOnViolation && matches.length > 0 ? 4 : 0;
+    return 0;
 }
 
 // Baseline handling. Detection is already done; this only writes (update) or

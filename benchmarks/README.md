@@ -1,5 +1,151 @@
 # Clone-alert performance measurements
 
+## Type II clone detection with tsrs normalization
+
+The tsrs adapter applies `--ignore-identifiers` and `--ignore-literals` from
+the native scanner's token classes. With PMD tokenization enabled, structural
+template atoms keep their original images and text atoms are normalized.
+With PMD tokenization disabled, a template with substitutions stays one token.
+Files containing `CPD-OFF` continue through the existing fallback.
+
+The benchmark runs the stock CLI, TypeScript scanning with the Rust match
+engine, and tsrs scanning with the same Rust engine. Each run uses both
+ignore flags. It uses three rotated, fresh-process samples after one warm-up,
+checks the XML against the earlier Type II report hash, and measures peak
+process RSS. The cases use a 20-token minimum for CDK Table and 500 tokens
+for the full Angular Components corpus. On macOS, a watchdog samples RSS
+every 100 ms and stops a run above 896 MiB RSS or 20 seconds. The V8 old
+generation is capped at 640 MiB. The benchmark runs one process at a time.
+
+| Corpus | Stock CLI, ms / MiB | TypeScript + Rust, ms / MiB | tsrs + Rust, ms / MiB | tsrs vs TypeScript with Rust, time / RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Angular CDK Table | 3,149.70 / 254.6 | 1,331.35 / 114.3 | 1,317.49 / 116.3 | −1.0% / +1.7% |
+| Angular Components | 4,152.60 / 543.4 | 2,498.23 / 488.4 | 2,217.38 / 446.3 | −11.2% / −8.6% |
+
+With the same Rust engine, tsrs reduced median tokenization time by 77.4%
+on CDK Table and 60.4% on Angular Components. Switching from the stock CLI
+to the combined path reduced CLI time by 58.2% and 46.6%, respectively.
+All 24 XML reports matched their prior references. The highest peak RSS
+across individual runs was 548 MiB.
+
+With both flags, the seven-corpus parity pass matched the text, positions,
+and order of all 27,514,038 tokens in 26,183 TS, JSX, and TSX files, with no
+fallbacks. Each flag also matched independently on Next.js. The Next.js
+check with both flags and PMD tokenization disabled matched all tokens.
+[Raw samples, token parity, and report hashes](tsrs-tokenizer/normalize-2026-12-17.json)
+
+With the same addons in `bench/` as described below, run from the repository root.
+
+```sh
+pnpm run build
+node benchmarks/oxc-tokenizer/parity.cjs --tsrs --extensions=ts,jsx,tsx \
+  --ignore-identifiers --ignore-literals bench/repos/nextjs bench/repos/angular-components \
+  bench/repos/nx bench/repos/material-ui bench/repos/storybook bench/repos/gatsby bench/repos/react
+python3 benchmarks/tsrs-tokenizer/normalize-benchmark.py
+```
+
+## Rust match engine with identifier and literal normalization
+
+Both variants used the TypeScript 7.1 beta scanner with `--ignore-identifiers`
+and `--ignore-literals`. Only the match engine changed. On Apple M1, each
+variant ran once as a warm-up and three times in fresh Node processes in
+alternating order. Full CLI time includes writing the XML report. Match engine
+time includes the native call and JavaScript match construction. Peak RSS is
+for the entire process.
+
+| Corpus | Minimum tokens | Clone groups | Match engine | Full CLI | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Angular CDK Table | 20 | 1,336 | 2,783 → 983 ms (−64.7%) | 3,133 → 1,324 ms (−57.7%) | 254 → 115 MiB (−54.9%) |
+| Angular Components | 500 | 2,795 | 2,904 → 1,225 ms (−57.8%) | 4,104 → 2,461 ms (−40.0%) | 543 → 477 MiB (−12.2%) |
+
+XML report hashes matched in every run. Use `dist/cli.js` and
+`benchmarks/rust-core/cli.cjs` to reproduce the full CLI comparison with the
+options in the raw results. [Raw samples and report hashes](rust-core/normalize-2026-12-17.json)
+
+## JSX and TSX with tsrs
+
+The tsrs adapter uses the scanner's JSX mode for both extensions. It keeps
+the stock token rules for each extension. JSX template literals remain whole.
+TSX keeps PMD-style template tokens and regular expression handling. The
+stock TypeScript 7.1 beta scanner needed a progress fix for numeric HTML
+entities such as `&#8209;`, which could otherwise repeat a zero-length token.
+
+The token pass checks image, order, and start and end coordinates against
+the stock scanner. The timing pass holds the Rust match engine fixed and
+changes the scanner. It measures five fresh CLI processes per variant after
+one warm-up, alternating their order. Reports use a 50-token minimum with
+config and gitignore filtering disabled and are checked by SHA-256.
+
+| Corpus | JSX and TSX files | Matching tokens | Tokenization time | Full CLI time |
+| --- | ---: | ---: | ---: | ---: |
+| Next.js | 6,338 | 828,644 | −59.8% | −13.8% |
+| Material UI | 1,405 | 658,197 | −62.9% | −18.3% |
+| Storybook | 866 | 544,543 | −64.6% | −24.9% |
+| Gatsby | 145 | 54,001 | −71.5% | −7.5% |
+| React | 131 | 21,855 | −79.2% | −6.5% |
+
+Percentages compare median times with TypeScript 7.1 beta. All 2,107,240
+tokens in 8,885 files and all report hashes matched. The five combined
+reports also matched the unmodified match engine in the stock CLI. No files
+needed the fallback. The separate JSX-only runs saved 77.5–77.9% on tokenization and
+0.6–3.9% on the full CLI. The TSX-only runs saved 58.5–64.4% on tokenization
+and 12.5–18.0% on the full CLI. The five original TypeScript corpora also
+matched all 24,708,524 tokens. Measured on Apple M1, macOS 26.5.2 arm64,
+Node 25.9.0, tsrs 7.1.0-beta.tsrs9, and the Rust engine from `50de374`.
+[Raw samples, corpus commits, and report hashes](tsrs-tokenizer/jsx-tsx-2026-12-17.json)
+
+With the same addons in `bench/` as described below, run the comparison
+from the repository root. Pass `--extensions=jsx` or `--extensions=tsx` to
+measure an extension on its own.
+
+```sh
+pnpm run build
+node benchmarks/oxc-tokenizer/parity.cjs --tsrs --extensions=jsx,tsx \
+  bench/repos/nextjs bench/repos/material-ui bench/repos/storybook bench/repos/gatsby bench/repos/react
+node benchmarks/oxc-tokenizer/benchmark.cjs --compare-tsrs-scanner --extensions=jsx,tsx \
+  bench/repos/nextjs bench/repos/material-ui bench/repos/storybook bench/repos/gatsby bench/repos/react
+```
+
+## Parallel scanning with tsrs and the Rust match engine
+
+The one-thread run reads and scans on the main thread. The two- and four-thread
+runs use that many scan workers. Each worker reads files and scans token spans
+in batches of 16 files, with one batch in flight per worker. The main thread
+receives the span buffers, constructs CPD tokens and ingests files in input
+order. The same Rust engine then searches the complete token stream in all
+three variants.
+
+The benchmark runs the full CLI in a fresh Node process, checks the report
+hash against the previous reference, and records the peak resident memory of
+the process including the workers. There is one warm-up and five timed runs
+per variant and corpus. Run order rotates in each round. The `.ts` corpus,
+minimum token count, and report options match the previous combined benchmark.
+
+| Corpus | 1 thread, ms / MiB | 2 threads, ms / MiB | 2 threads, time / memory change | 4 threads, ms / MiB | 4 threads, time / memory change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NestJS | 264.34 / 140.3 | 248.42 / 152.4 | −6.0% / +8.6% | 250.09 / 166.6 | −5.4% / +18.8% |
+| Angular Components | 520.84 / 277.7 | 470.15 / 307.3 | −9.7% / +10.6% | 480.97 / 330.1 | −7.7% / +18.9% |
+| Playwright | 745.35 / 478.2 | 692.51 / 532.0 | −7.1% / +11.3% | 707.33 / 534.5 | −5.1% / +11.8% |
+| Next.js | 1,877.02 / 757.1 | 1,744.02 / 761.6 | −7.1% / +0.6% | 1,707.01 / 774.2 | −9.1% / +2.3% |
+| Nx | 2,445.32 / 1,337.5 | 2,331.44 / 1,345.0 | −4.7% / +0.6% | 2,362.91 / 1,365.5 | −3.4% / +2.1% |
+
+Percentages compare the medians against one scan thread in the same series.
+Two workers had the lowest median time on four corpora. Four workers had
+the lowest median time on Next.js and the highest median peak memory on
+every corpus. On Next.js, the four-worker median saved 37 ms over two
+workers and used 12.6 MiB more peak memory, with overlapping time samples.
+All 90 report hashes matched their corpus references. Measured on Apple M1,
+macOS 26.5.2 arm64, Node 25.9.0, tsrs 7.1.0-beta.tsrs9, and the Rust engine
+from `50de374`. [Raw samples and report hashes](tsrs-tokenizer/parallel-scan-2026-12-17.json)
+
+With the same tsrs and Rust engine addons built in `bench/` as described below,
+run the benchmark from the repository root.
+
+```sh
+pnpm run build
+python3 benchmarks/tsrs-tokenizer/parallel-benchmark.py
+```
+
 ## Full CLI summary against TypeScript 7.1 beta
 
 Each cell is the percentage change in full CLI time against the standard

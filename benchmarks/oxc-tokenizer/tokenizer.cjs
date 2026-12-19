@@ -1,4 +1,5 @@
 const ts = require('typescript/ast');
+const { projectNativeSpans, tsrsDialect } = require('../../dist/native-tokens.js');
 const { tokenizeTypeScript } = require('../../dist/tokenizers.js');
 
 const noRegexpAfter = new Set([
@@ -34,34 +35,34 @@ function loadTokenizer(engine) {
         default:
             throw new Error(`Unknown tokenizer ${engine}`);
     }
-    return (file, source, options, scriptKind, onParse) =>
-        tokenize(scan, engine === 'oxc', file, source, options, scriptKind, onParse);
+    return (file, source, options, scriptKind, onParse, preparedSpans) =>
+        tokenize(scan, engine, file, source, options, scriptKind, onParse, preparedSpans);
 }
 
-function tokenize(scan, oxc, file, source, options = {}, scriptKind, onParse) {
+function tokenize(scan, engine, file, source, options = {}, scriptKind, onParse, preparedSpans) {
     function fallback(mode, diagnostics = 0) {
         onParse?.(mode, diagnostics);
         return tokenizeTypeScript(file, source, options, scriptKind);
     }
 
+    const tsrs = engine === 'tsrs';
+    const { ignoreIdentifiers, ignoreLiterals, pmdTypescriptCompatibility } = options;
+    const dialect = tsrs ? tsrsDialect(file, options) : /\.d\.ts$/i.test(file) ? 2 : 0;
     if (
-        !/\.ts$/i.test(file) ||
-        options.ignoreIdentifiers ||
-        options.ignoreLiterals ||
-        options.pmdTypescriptCompatibility === false ||
+        dialect === undefined ||
+        (!tsrs && (!/\.ts$/i.test(file) || ignoreIdentifiers || ignoreLiterals || pmdTypescriptCompatibility === false)) ||
         source.includes('CPD-OFF')
     ) {
         return fallback('unsupported');
     }
 
-    const dialect = /\.d\.ts$/i.test(file) ? 2 : 0;
-    const spans = scan(source, dialect);
+    const spans = preparedSpans ?? scan(source, dialect);
     const [fatal, diagnostics] = spans;
     if (fatal || diagnostics) return fallback(fatal ? 'fatal' : 'diagnostics', diagnostics);
 
     // Oxc uses parser context to distinguish division and regex literals.
     // Defer to the current scanner when its PMD-oriented heuristic disagrees.
-    if (oxc) {
+    if (engine === 'oxc') {
         let previous = -1;
         let scanner;
         for (let i = 2; i < spans.length; i += 3) {
@@ -89,53 +90,8 @@ function tokenize(scan, oxc, file, source, options = {}, scriptKind, onParse) {
         }
     }
 
-    const tokens = [];
-    const starts = ts.computeLineStarts(source);
-    let line = 0;
-
-    function emit(start, end, template = false) {
-        while (line > 0 && start < starts[line]) line--;
-        while (starts[line + 1] <= start) line++;
-        const startLine = line;
-        const column = start - starts[line] + 1;
-        while (starts[line + 1] <= end) line++;
-        const text = source.slice(start, end);
-        tokens.push({
-            image: !template && text.includes('\\') ? text.replace(/\\\r?\n\s*/g, '') : text,
-            line: startLine + 1,
-            column,
-            endLine: line + 1,
-            endColumn: end - starts[line] + 1,
-        });
-    }
-
-    for (let i = 2; i < spans.length; i += 3) {
-        const start = spans[i];
-        const end = spans[i + 1];
-        const kind = spans[i + 2];
-        if (kind === 1) {
-            let offset = start;
-            while (offset < end) {
-                const next = offset + (
-                    (source[offset] === '\\' && offset + 1 < end) ||
-                    (source[offset] === '$' && source[offset + 1] === '{') ? 2 : 1
-                );
-                emit(offset, next, true);
-                offset = next;
-            }
-        } else if (source[start] === '>' && end - start > 1) {
-            let offset = start;
-            while (source[offset] === '>' && offset < end) {
-                emit(offset, offset + 1);
-                offset++;
-            }
-            if (offset < end) emit(offset, end);
-        } else if (start !== 0 || !source.startsWith('#!')) {
-            emit(start, end);
-        }
-    }
     onParse?.('native', 0);
-    return tokens;
+    return projectNativeSpans(source, spans, options);
 }
 
 module.exports = { loadTokenizer };

@@ -3,6 +3,16 @@ name: release-please
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish or resume (for example v2.1.0)
+        required: true
+        type: string
+      bootstrap:
+        description: Stage first versions of new native packages with the npm bootstrap secret
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -14,11 +24,11 @@ concurrency:
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
-      major: ${{ steps.release.outputs.major }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
@@ -27,15 +37,26 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  publish:
+  native:
     needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    if: ${{ !cancelled() && (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/native-pack.yml
+    with:
+      ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+
+  publish:
+    needs: [release-please, native]
+    if: ${{ !cancelled() && needs.native.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # move the v<major> tag that the Marketplace Action reads
       id-token: write # OIDC for npm Trusted Publishing + provenance
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
       - uses: pnpm/action-setup@v6
       # No registry-url: it makes setup-node write a placeholder authToken into
       # .npmrc, which forces token auth and 404s. Without it npm uses the default
@@ -44,14 +65,60 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      # prepublishOnly (check + StopSlop + types + tests) and prepack (build)
-      # run as the publish gate — a broken release never reaches npm.
-      # No NODE_AUTH_TOKEN: auth is via OIDC (Trusted Publisher), provenance is automatic.
-      - run: pnpm publish
-      - name: Move major tag for the Marketplace Action
-        env:
-          MAJOR: ${{ needs.release-please.outputs.major }}
+      - run: pnpm run prepublishOnly
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: npm-*
+          merge-multiple: true
+          path: release-packages/tarballs
+      - name: Pack the main package
         run: |
+          node scripts/pack-native.mjs main
+          npm pack ./release-packages/main --ignore-scripts --pack-destination release-packages/tarballs
+      - name: Stage new native packages
+        if: inputs.bootstrap
+        env:
+          NPM_BOOTSTRAP_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          : "${NPM_BOOTSTRAP_TOKEN:?Configure the scoped npm staging token}"
+          config="$RUNNER_TEMP/clone-alert-bootstrap.npmrc"
+          printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_BOOTSTRAP_TOKEN}' > "$config"
+          export NPM_CONFIG_USERCONFIG="$config"
+          for archive in release-packages/tarballs/baryshevrs-*.tgz; do
+            npm stage publish "$archive" --access public
+          done
+      - name: Publish prebuilt binaries and the main package
+        if: ${{ !inputs.bootstrap }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          mapfile -t packages < <(node -p "Object.keys(require('./release-packages/main/package.json').optionalDependencies).join('\n')")
+          archives=(release-packages/tarballs/baryshevrs-*.tgz)
+          test "${#archives[@]}" -eq "${#packages[@]}"
+          for package in "${packages[@]}"; do
+            name="${package#@}"
+            archive="release-packages/tarballs/${name/\//-}-${version}.tgz"
+            test -f "$archive"
+            if ! npm view "$package@$version" version --silent | grep -Fxq "$version"; then
+              npm publish "$archive" --access public
+            fi
+            for attempt in 1 2 3 4 5; do
+              if npm view "$package@$version" version --silent | grep -Fxq "$version"; then break; fi
+              if [ "$attempt" -eq 5 ]; then echo "Missing $package@$version"; exit 1; fi
+              sleep 5
+            done
+          done
+          if ! npm view "clone-alert@$version" version --silent | grep -Fxq "$version"; then
+            npm publish "release-packages/tarballs/clone-alert-$version.tgz" --tag next --access public
+          fi
+          mkdir -p release-packages/registry-smoke
+          npm install --prefix release-packages/registry-smoke --ignore-scripts --no-audit --no-package-lock \
+            --legacy-peer-deps "clone-alert@$version"
+          node scripts/smoke-native.cjs release-packages/registry-smoke
+          npm dist-tag add "clone-alert@$version" latest
+      - name: Move major tag for the Marketplace Action
+        if: ${{ !inputs.bootstrap }}
+        run: |
+          MAJOR="$(node -p "require('./package.json').version.split('.')[0]")"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -f "v${MAJOR}"

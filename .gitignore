@@ -36,6 +36,9 @@ bower_components
 
 # Compiled binary addons (https://nodejs.org/api/addons.html)
 build/Release
+/native/build/
+/native/target/
+/release-packages/
 
 # Dependency directories
 node_modules/

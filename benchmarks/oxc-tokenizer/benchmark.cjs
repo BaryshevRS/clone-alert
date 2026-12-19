@@ -11,11 +11,14 @@ const comparisonsByOption = {
     'tsrs-rust-core': ['typescript', 'tsrs', 'tsrs-rust-core'],
     'compare-rust-core': ['tsrs-rust-core', 'oxc-rust-core'],
     'summary-rust-core': ['typescript', 'tsrs-rust-core', 'oxc-rust-core'],
+    'compare-tsrs-scanner': ['typescript-rust-core', 'tsrs-rust-core'],
 };
 const engines = Object.hasOwn(comparisonsByOption, engineOption)
     ? comparisonsByOption[engineOption]
     : ['typescript', engineOption ?? 'oxc'];
 const corpora = process.argv.slice(engineOption ? 3 : 2);
+const extensionOption = corpora[0]?.startsWith('--extensions=') ? corpora.shift() : undefined;
+const extensions = extensionOption?.slice('--extensions='.length) ?? 'ts';
 if (corpora.length === 0) throw new Error('Pass one or more TypeScript corpora');
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'clone-alert-oxc-'));
 const report = path.join(temporary, 'report.ai');
@@ -27,7 +30,7 @@ function run(engine, corpus) {
     const start = performance.now();
     try {
         result = spawnSync(process.execPath, [
-            cli, engine, '--files', path.resolve(corpus), '--extensions', 'ts',
+            cli, engine, '--files', path.resolve(corpus), '--extensions', extensions,
             '--minimum-tokens', '50', '--format', 'ai', '--no-gitignore',
             '--no-config', '--no-fail-on-violation',
         ], { stdio: ['ignore', fd, 'pipe'], encoding: 'utf8' });
@@ -92,7 +95,8 @@ function compare(corpus) {
 try {
     const results = corpora.map(compare);
     const environment = { node: process.version, platform: process.platform, arch: process.arch, cpu: os.cpus()[0].model };
-    process.stdout.write(`${JSON.stringify({ environment, results }, null, 2)}\n`);
+    const data = extensionOption ? { environment, extensions, results } : { environment, results };
+    process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
 } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
 }

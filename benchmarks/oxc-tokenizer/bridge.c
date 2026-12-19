@@ -12,6 +12,10 @@ typedef struct {
 extern TokenBuffer clone_alert_scan_tokens(const char *source, size_t len, uint32_t dialect);
 extern void clone_alert_free_tokens(TokenBuffer buffer);
 
+#ifdef CLONE_ALERT_COMBINED_ADDON
+extern napi_value clone_alert_register_analyze(napi_env env, napi_value exports);
+#endif
+
 static napi_value scan(napi_env env, napi_callback_info info) {
     size_t argc = 2;
     napi_value args[2];
@@ -61,7 +65,11 @@ static napi_value init(napi_env env, napi_value exports) {
         napi_throw_error(env, NULL, "Could not export the native scanner");
         return NULL;
     }
+#ifdef CLONE_ALERT_COMBINED_ADDON
+    return clone_alert_register_analyze(env, exports);
+#else
     return exports;
+#endif
 }
 
 NAPI_MODULE(NODE_GYP_MODULE_NAME, init)
