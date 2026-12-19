@@ -1,0 +1,380 @@
+{
+  "date": "2026-12-17",
+  "typescript": "7.1.0-beta",
+  "oxcParser": "0.163.0",
+  "tsrsScanner": "7.1.0-beta.tsrs9",
+  "tsrsCommit": "982472047384ee68363d543cdfdb4a3b9c407f95",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "macos": "26.5.2",
+  "runs": 5,
+  "baselineCommit": "a3da26d",
+  "rustCoreCommit": "50de374",
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1"
+  },
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "typescript": {
+        "cli": [
+          406.32,
+          440.57,
+          445.39,
+          515.74,
+          421.39
+        ],
+        "tokenize": [
+          155.36,
+          167.14,
+          160.43,
+          196.88,
+          162.69
+        ],
+        "cliMedianMs": 440.57,
+        "tokenizeMedianMs": 162.69,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "tsrs": {
+        "cli": [
+          306.33,
+          308.93,
+          366.35,
+          327.69,
+          303.78
+        ],
+        "tokenize": [
+          54.85,
+          54.81,
+          56.98,
+          57.64,
+          55.26
+        ],
+        "cliMedianMs": 308.93,
+        "tokenizeMedianMs": 55.26,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          273.27,
+          274.86,
+          288.97,
+          268.68,
+          270.48
+        ],
+        "tokenize": [
+          56.63,
+          56.82,
+          57.35,
+          55.86,
+          55.96
+        ],
+        "cliMedianMs": 273.27,
+        "tokenizeMedianMs": 56.63,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "reportMatches": true,
+      "cliTimeReductionPct": {
+        "tsrsVsStandard": 29.88,
+        "combinedVsStandard": 37.97,
+        "combinedVsTsrs": 11.54
+      }
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "typescript": {
+        "cli": [
+          868.16,
+          810.38,
+          801.83,
+          801.61,
+          847.03
+        ],
+        "tokenize": [
+          376.47,
+          364.43,
+          365.74,
+          367.5,
+          389.55
+        ],
+        "cliMedianMs": 810.38,
+        "tokenizeMedianMs": 367.5,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "tsrs": {
+        "cli": [
+          683.23,
+          591.79,
+          594.9,
+          586.7,
+          591.59
+        ],
+        "tokenize": [
+          189.48,
+          160.76,
+          159.42,
+          160.21,
+          162.66
+        ],
+        "cliMedianMs": 591.79,
+        "tokenizeMedianMs": 160.76,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          577.09,
+          552.67,
+          580.43,
+          523.6,
+          519.62
+        ],
+        "tokenize": [
+          169.2,
+          163.52,
+          172.61,
+          160.14,
+          158.47
+        ],
+        "cliMedianMs": 552.67,
+        "tokenizeMedianMs": 163.52,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "reportMatches": true,
+      "cliTimeReductionPct": {
+        "tsrsVsStandard": 26.97,
+        "combinedVsStandard": 31.8,
+        "combinedVsTsrs": 6.61
+      }
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "typescript": {
+        "cli": [
+          1512,
+          1228.27,
+          1240.1,
+          1231.6,
+          1241.69
+        ],
+        "tokenize": [
+          647.06,
+          518.5,
+          518,
+          517.77,
+          519.89
+        ],
+        "cliMedianMs": 1240.1,
+        "tokenizeMedianMs": 518.5,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "tsrs": {
+        "cli": [
+          1040.77,
+          947.94,
+          951.99,
+          945.22,
+          956.72
+        ],
+        "tokenize": [
+          253.94,
+          236.37,
+          235.68,
+          234.28,
+          236.62
+        ],
+        "cliMedianMs": 951.99,
+        "tokenizeMedianMs": 236.37,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          765.56,
+          757.32,
+          772.14,
+          760.55,
+          759.3
+        ],
+        "tokenize": [
+          245.26,
+          237.14,
+          237.59,
+          234.89,
+          240.77
+        ],
+        "cliMedianMs": 760.55,
+        "tokenizeMedianMs": 237.59,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "reportMatches": true,
+      "cliTimeReductionPct": {
+        "tsrsVsStandard": 23.23,
+        "combinedVsStandard": 38.67,
+        "combinedVsTsrs": 20.11
+      }
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "typescript": {
+        "cli": [
+          2639.57,
+          2585.47,
+          2585.04,
+          2614.72,
+          2584.05
+        ],
+        "tokenize": [
+          686.09,
+          680.97,
+          681.54,
+          684.94,
+          679.43
+        ],
+        "cliMedianMs": 2585.47,
+        "tokenizeMedianMs": 681.54,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "tsrs": {
+        "cli": [
+          2288.63,
+          2284.06,
+          2283.66,
+          2248.09,
+          2321.41
+        ],
+        "tokenize": [
+          319.73,
+          322.76,
+          333.29,
+          333.04,
+          332.63
+        ],
+        "cliMedianMs": 2284.06,
+        "tokenizeMedianMs": 332.63,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          1906.2,
+          1907.7,
+          1867.47,
+          1868.24,
+          1883.64
+        ],
+        "tokenize": [
+          338.17,
+          334.88,
+          332.23,
+          331.76,
+          332.34
+        ],
+        "cliMedianMs": 1883.64,
+        "tokenizeMedianMs": 332.34,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "reportMatches": true,
+      "cliTimeReductionPct": {
+        "tsrsVsStandard": 11.66,
+        "combinedVsStandard": 27.15,
+        "combinedVsTsrs": 17.53
+      }
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "typescript": {
+        "cli": [
+          3996.74,
+          4164.77,
+          4106.5,
+          4262.2,
+          4322.95
+        ],
+        "tokenize": [
+          1169.2,
+          1173.57,
+          1158.19,
+          1207.47,
+          1279.74
+        ],
+        "cliMedianMs": 4164.77,
+        "tokenizeMedianMs": 1173.57,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "tsrs": {
+        "cli": [
+          3521.6,
+          3629.71,
+          3564.24,
+          3424.57,
+          5157.59
+        ],
+        "tokenize": [
+          674.6,
+          675.79,
+          689.71,
+          672.73,
+          946.8
+        ],
+        "cliMedianMs": 3564.24,
+        "tokenizeMedianMs": 675.79,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "tsrs-rust-core": {
+        "cli": [
+          2643.05,
+          2591.37,
+          2503.39,
+          4561.64,
+          2761.01
+        ],
+        "tokenize": [
+          681.53,
+          675.43,
+          687.31,
+          710.5,
+          729.27
+        ],
+        "cliMedianMs": 2643.05,
+        "tokenizeMedianMs": 687.31,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "reportMatches": true,
+      "cliTimeReductionPct": {
+        "tsrsVsStandard": 14.42,
+        "combinedVsStandard": 36.54,
+        "combinedVsTsrs": 25.85
+      }
+    }
+  ]
+}

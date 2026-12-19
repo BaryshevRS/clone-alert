@@ -1,0 +1,429 @@
+{
+  "date": "2026-12-17",
+  "baseline": "a3da26d",
+  "typescript": "7.1.0-beta",
+  "oxcParser": "0.163.0",
+  "tsrsScanner": "7.1.0-beta.tsrs9",
+  "tsrsCommit": "982472047384ee68363d543cdfdb4a3b9c407f95",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "macos": "26.5.2",
+  "runs": 5,
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1"
+  },
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "typescript": {
+        "cli": [
+          468.79,
+          597.51,
+          441.55,
+          456.97,
+          476.22
+        ],
+        "tokenize": [
+          177.65,
+          247.65,
+          164.99,
+          171.18,
+          182.83
+        ],
+        "cliMedianMs": 468.79,
+        "tokenizeMedianMs": 177.65,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "oxc": {
+        "cli": [
+          349.25,
+          349.24,
+          349.97,
+          349.9,
+          367.16
+        ],
+        "tokenize": [
+          69.74,
+          70.08,
+          70.48,
+          69.64,
+          75.34
+        ],
+        "cliMedianMs": 349.9,
+        "tokenizeMedianMs": 70.08,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "tsrs": {
+        "cli": [
+          341.72,
+          327.18,
+          371.02,
+          344.38,
+          340.37
+        ],
+        "tokenize": [
+          58.69,
+          56.62,
+          60.9,
+          57.8,
+          60.4
+        ],
+        "cliMedianMs": 341.72,
+        "tokenizeMedianMs": 58.69,
+        "sha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+        "bytes": 229973,
+        "clones": 1303
+      },
+      "reportMatches": true,
+      "tokenParity": {
+        "engine": "tsrs",
+        "files": 1673,
+        "nativeFiles": 1673,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 1673,
+        "identicalFiles": 1673,
+        "typescriptTokens": 619368,
+        "candidateTokens": 619368,
+        "identicalTokens": 619368,
+        "examples": []
+      }
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "typescript": {
+        "cli": [
+          862.8,
+          881.75,
+          882.87,
+          891.38,
+          934.81
+        ],
+        "tokenize": [
+          384.7,
+          394.27,
+          392.77,
+          398.45,
+          405.43
+        ],
+        "cliMedianMs": 882.87,
+        "tokenizeMedianMs": 394.27,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "oxc": {
+        "cli": [
+          671.84,
+          661.52,
+          660.54,
+          669.12,
+          651.34
+        ],
+        "tokenize": [
+          193.6,
+          187.78,
+          193.33,
+          194.92,
+          190.14
+        ],
+        "cliMedianMs": 661.52,
+        "tokenizeMedianMs": 193.33,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "tsrs": {
+        "cli": [
+          636.02,
+          640.09,
+          637.37,
+          643.28,
+          670.81
+        ],
+        "tokenize": [
+          164.26,
+          167.66,
+          167.32,
+          163.78,
+          169.7
+        ],
+        "cliMedianMs": 640.09,
+        "tokenizeMedianMs": 167.32,
+        "sha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+        "bytes": 1187245,
+        "clones": 7276
+      },
+      "reportMatches": true,
+      "tokenParity": {
+        "engine": "tsrs",
+        "files": 2335,
+        "nativeFiles": 2335,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 2335,
+        "identicalFiles": 2335,
+        "typescriptTokens": 2091892,
+        "candidateTokens": 2091892,
+        "identicalTokens": 2091892,
+        "examples": []
+      }
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "typescript": {
+        "cli": [
+          1341.74,
+          1322.29,
+          1393.24,
+          1396.97,
+          1375.47
+        ],
+        "tokenize": [
+          541.01,
+          534.85,
+          568.06,
+          558.91,
+          575
+        ],
+        "cliMedianMs": 1375.47,
+        "tokenizeMedianMs": 558.91,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "oxc": {
+        "cli": [
+          1146.23,
+          1080.76,
+          1138.79,
+          1142.13,
+          1073.35
+        ],
+        "tokenize": [
+          317.48,
+          296.92,
+          306.34,
+          306.69,
+          293.51
+        ],
+        "cliMedianMs": 1138.79,
+        "tokenizeMedianMs": 306.34,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "tsrs": {
+        "cli": [
+          1079.44,
+          1041.61,
+          1030.4,
+          1070.38,
+          995.87
+        ],
+        "tokenize": [
+          262.07,
+          244.39,
+          252.01,
+          258.51,
+          241.77
+        ],
+        "cliMedianMs": 1041.61,
+        "tokenizeMedianMs": 252.01,
+        "sha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+        "bytes": 5448434,
+        "clones": 22217
+      },
+      "reportMatches": true,
+      "tokenParity": {
+        "engine": "tsrs",
+        "files": 1258,
+        "nativeFiles": 1258,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 1258,
+        "identicalFiles": 1258,
+        "typescriptTokens": 3396656,
+        "candidateTokens": 3396656,
+        "identicalTokens": 3396656,
+        "examples": []
+      }
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "typescript": {
+        "cli": [
+          2769.85,
+          2827.85,
+          2748.41,
+          2759.2,
+          2800.72
+        ],
+        "tokenize": [
+          708.25,
+          704.7,
+          704,
+          703.57,
+          699.57
+        ],
+        "cliMedianMs": 2769.85,
+        "tokenizeMedianMs": 704,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "oxc": {
+        "cli": [
+          2549.99,
+          2651.5,
+          2447.04,
+          2493.62,
+          2480.44
+        ],
+        "tokenize": [
+          383.06,
+          418.15,
+          390.41,
+          395.33,
+          381.25
+        ],
+        "cliMedianMs": 2493.62,
+        "tokenizeMedianMs": 390.41,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "tsrs": {
+        "cli": [
+          2404.11,
+          2468.96,
+          2453.2,
+          2430.87,
+          2470.35
+        ],
+        "tokenize": [
+          344.86,
+          340.75,
+          328.93,
+          352.47,
+          339.34
+        ],
+        "cliMedianMs": 2453.2,
+        "tokenizeMedianMs": 340.75,
+        "sha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+        "bytes": 36901639,
+        "clones": 41397
+      },
+      "reportMatches": true,
+      "tokenParity": {
+        "engine": "tsrs",
+        "files": 4874,
+        "nativeFiles": 4874,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 4874,
+        "identicalFiles": 4874,
+        "typescriptTokens": 4934423,
+        "candidateTokens": 4934423,
+        "identicalTokens": 4934423,
+        "examples": []
+      }
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "typescript": {
+        "cli": [
+          4265.37,
+          4326.66,
+          4276.12,
+          4328.67,
+          4076.08
+        ],
+        "tokenize": [
+          1222.46,
+          1227.96,
+          1212.9,
+          1234.31,
+          1173.75
+        ],
+        "cliMedianMs": 4276.12,
+        "tokenizeMedianMs": 1222.46,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "oxc": {
+        "cli": [
+          3732.67,
+          3876.63,
+          3746.48,
+          3799.22,
+          3640.7
+        ],
+        "tokenize": [
+          728.08,
+          724.73,
+          741.91,
+          770.3,
+          706.59
+        ],
+        "cliMedianMs": 3746.48,
+        "tokenizeMedianMs": 728.08,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "tsrs": {
+        "cli": [
+          3754.29,
+          3773.43,
+          3716.79,
+          3501.55,
+          3622.17
+        ],
+        "tokenize": [
+          691.98,
+          707.3,
+          693.08,
+          682.29,
+          676.24
+        ],
+        "cliMedianMs": 3716.79,
+        "tokenizeMedianMs": 691.98,
+        "sha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+        "bytes": 40057610,
+        "clones": 101790
+      },
+      "reportMatches": true,
+      "tokenParity": {
+        "engine": "tsrs",
+        "files": 4358,
+        "nativeFiles": 4358,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 4358,
+        "identicalFiles": 4358,
+        "typescriptTokens": 13666185,
+        "candidateTokens": 13666185,
+        "identicalTokens": 13666185,
+        "examples": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,669 @@
+{
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1",
+    "osVersion": "26.5.2",
+    "typescript": "7.1.0-beta",
+    "tsrsScanner": "7.1.0-beta.tsrs9",
+    "rust": "1.100.1",
+    "rustCoreCommit": "50de374"
+  },
+  "corpusCommits": {
+    "bench/repos/nextjs": "4fc6c7154cf0ef5b7a68173014a9a99d0f9e61ea",
+    "bench/repos/material-ui": "33be3ca2326a1043cdc19b7dce4bd07827555533",
+    "bench/repos/storybook": "2775180108ee66bf42b1f6f341973eef5b47220c",
+    "bench/repos/gatsby": "1f38c85963fd6bcfa9ccee2f925e5e02b00eafbb",
+    "bench/repos/react": "3c3bcea37fae2f4ceaa18c6035faa5e6dd837ce6"
+  },
+  "minimumTokens": 50,
+  "warmups": 1,
+  "runs": 5,
+  "tokenParity": [
+    {
+      "corpus": "bench/repos/nextjs",
+      "engine": "tsrs",
+      "files": 6338,
+      "nativeFiles": 6338,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 6338,
+      "identicalFiles": 6338,
+      "typescriptTokens": 828644,
+      "candidateTokens": 828644,
+      "identicalTokens": 828644,
+      "examples": []
+    },
+    {
+      "corpus": "bench/repos/material-ui",
+      "engine": "tsrs",
+      "files": 1405,
+      "nativeFiles": 1405,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 1405,
+      "identicalFiles": 1405,
+      "typescriptTokens": 658197,
+      "candidateTokens": 658197,
+      "identicalTokens": 658197,
+      "examples": []
+    },
+    {
+      "corpus": "bench/repos/storybook",
+      "engine": "tsrs",
+      "files": 866,
+      "nativeFiles": 866,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 866,
+      "identicalFiles": 866,
+      "typescriptTokens": 544543,
+      "candidateTokens": 544543,
+      "identicalTokens": 544543,
+      "examples": []
+    },
+    {
+      "corpus": "bench/repos/gatsby",
+      "engine": "tsrs",
+      "files": 145,
+      "nativeFiles": 145,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 145,
+      "identicalFiles": 145,
+      "typescriptTokens": 54001,
+      "candidateTokens": 54001,
+      "identicalTokens": 54001,
+      "examples": []
+    },
+    {
+      "corpus": "bench/repos/react",
+      "engine": "tsrs",
+      "files": 131,
+      "nativeFiles": 131,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 131,
+      "identicalFiles": 131,
+      "typescriptTokens": 21855,
+      "candidateTokens": 21855,
+      "identicalTokens": 21855,
+      "examples": []
+    }
+  ],
+  "typescriptRegression": [
+    {
+      "corpus": "bench/repos/nest",
+      "engine": "tsrs",
+      "files": 1673,
+      "nativeFiles": 1673,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 1673,
+      "identicalFiles": 1673,
+      "typescriptTokens": 619368,
+      "candidateTokens": 619368,
+      "identicalTokens": 619368,
+      "examples": []
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "engine": "tsrs",
+      "files": 2335,
+      "nativeFiles": 2335,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 2335,
+      "identicalFiles": 2335,
+      "typescriptTokens": 2091892,
+      "candidateTokens": 2091892,
+      "identicalTokens": 2091892,
+      "examples": []
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "engine": "tsrs",
+      "files": 1258,
+      "nativeFiles": 1258,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 1258,
+      "identicalFiles": 1258,
+      "typescriptTokens": 3396656,
+      "candidateTokens": 3396656,
+      "identicalTokens": 3396656,
+      "examples": []
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "engine": "tsrs",
+      "files": 4874,
+      "nativeFiles": 4874,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 4874,
+      "identicalFiles": 4874,
+      "typescriptTokens": 4934423,
+      "candidateTokens": 4934423,
+      "identicalTokens": 4934423,
+      "examples": []
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "engine": "tsrs",
+      "files": 4358,
+      "nativeFiles": 4358,
+      "diagnosticFiles": 0,
+      "fatalFiles": 0,
+      "unsupportedFiles": 0,
+      "regexpFallbacks": 0,
+      "identicalNativeFiles": 4358,
+      "identicalFiles": 4358,
+      "typescriptTokens": 13666185,
+      "candidateTokens": 13666185,
+      "identicalTokens": 13666185,
+      "examples": []
+    }
+  ],
+  "timings": [
+    {
+      "extensions": "jsx,tsx",
+      "results": [
+        {
+          "corpus": "bench/repos/nextjs",
+          "typescript-rust-core": {
+            "cli": [
+              1138.85,
+              1053.81,
+              1111.2,
+              1061.48,
+              1067.56
+            ],
+            "tokenize": [
+              223.26,
+              213.29,
+              254.52,
+              213.02,
+              217.05
+            ],
+            "cliMedianMs": 1067.56,
+            "tokenizeMedianMs": 217.05,
+            "sha256": "aa93bf41a51c82c85dd2ed1a6fe614a45690868ac80236de31ae613d13b23cc5",
+            "bytes": 353064,
+            "clones": 1642
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              918.21,
+              914.71,
+              955.69,
+              919.72,
+              964.63
+            ],
+            "tokenize": [
+              86.38,
+              88.13,
+              89.96,
+              85.94,
+              87.3
+            ],
+            "cliMedianMs": 919.72,
+            "tokenizeMedianMs": 87.3,
+            "sha256": "aa93bf41a51c82c85dd2ed1a6fe614a45690868ac80236de31ae613d13b23cc5",
+            "bytes": 353064,
+            "clones": 1642
+          },
+          "reportMatches": true,
+          "stockCliReportSha256": "aa93bf41a51c82c85dd2ed1a6fe614a45690868ac80236de31ae613d13b23cc5"
+        },
+        {
+          "corpus": "bench/repos/material-ui",
+          "typescript-rust-core": {
+            "cli": [
+              683.83,
+              724.12,
+              675.98,
+              671.45,
+              679.81
+            ],
+            "tokenize": [
+              184.7,
+              211.5,
+              172.07,
+              176.81,
+              175.38
+            ],
+            "cliMedianMs": 679.81,
+            "tokenizeMedianMs": 176.81,
+            "sha256": "e56b41c236fd279f8775155633da33fdde9c2653a6e906fb1214196d68efb6b5",
+            "bytes": 174449,
+            "clones": 1011
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              556.76,
+              555.3,
+              551.98,
+              555.22,
+              556.12
+            ],
+            "tokenize": [
+              67.41,
+              65.07,
+              66.57,
+              65.59,
+              65.1
+            ],
+            "cliMedianMs": 555.3,
+            "tokenizeMedianMs": 65.59,
+            "sha256": "e56b41c236fd279f8775155633da33fdde9c2653a6e906fb1214196d68efb6b5",
+            "bytes": 174449,
+            "clones": 1011
+          },
+          "reportMatches": true,
+          "stockCliReportSha256": "e56b41c236fd279f8775155633da33fdde9c2653a6e906fb1214196d68efb6b5"
+        },
+        {
+          "corpus": "bench/repos/storybook",
+          "typescript-rust-core": {
+            "cli": [
+              382.6,
+              381.85,
+              395.56,
+              387.45,
+              377.2
+            ],
+            "tokenize": [
+              142.21,
+              140.8,
+              149,
+              137.7,
+              137.35
+            ],
+            "cliMedianMs": 382.6,
+            "tokenizeMedianMs": 140.8,
+            "sha256": "0fc20ec5d7e44dddfac0451bf7b3e7bf13184f3c2bd0c5fb367714f77d3cf642",
+            "bytes": 175011,
+            "clones": 832
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              285.79,
+              287.57,
+              287.07,
+              296.87,
+              287.3
+            ],
+            "tokenize": [
+              48.24,
+              49.89,
+              48.68,
+              51.45,
+              50.51
+            ],
+            "cliMedianMs": 287.3,
+            "tokenizeMedianMs": 49.89,
+            "sha256": "0fc20ec5d7e44dddfac0451bf7b3e7bf13184f3c2bd0c5fb367714f77d3cf642",
+            "bytes": 175011,
+            "clones": 832
+          },
+          "reportMatches": true,
+          "stockCliReportSha256": "0fc20ec5d7e44dddfac0451bf7b3e7bf13184f3c2bd0c5fb367714f77d3cf642"
+        },
+        {
+          "corpus": "bench/repos/gatsby",
+          "typescript-rust-core": {
+            "cli": [
+              247.17,
+              250.04,
+              248.92,
+              247.14,
+              247.4
+            ],
+            "tokenize": [
+              27.45,
+              29.09,
+              28.39,
+              27.79,
+              27.39
+            ],
+            "cliMedianMs": 247.4,
+            "tokenizeMedianMs": 27.79,
+            "sha256": "e514529f3044585c22f78032dd759e9e57782d819b0d8de661c42533d00cc64c",
+            "bytes": 13178,
+            "clones": 77
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              230.46,
+              228.85,
+              228.5,
+              228.25,
+              229.16
+            ],
+            "tokenize": [
+              7.92,
+              8.16,
+              7.15,
+              6.94,
+              8.15
+            ],
+            "cliMedianMs": 228.85,
+            "tokenizeMedianMs": 7.92,
+            "sha256": "e514529f3044585c22f78032dd759e9e57782d819b0d8de661c42533d00cc64c",
+            "bytes": 13178,
+            "clones": 77
+          },
+          "reportMatches": true,
+          "stockCliReportSha256": "e514529f3044585c22f78032dd759e9e57782d819b0d8de661c42533d00cc64c"
+        },
+        {
+          "corpus": "bench/repos/react",
+          "typescript-rust-core": {
+            "cli": [
+              205.81,
+              207.07,
+              207.09,
+              207.58,
+              207.26
+            ],
+            "tokenize": [
+              19.17,
+              19.21,
+              19.08,
+              19.25,
+              19.16
+            ],
+            "cliMedianMs": 207.09,
+            "tokenizeMedianMs": 19.17,
+            "sha256": "37019caf9610a259dd13a781fa55a30a9cba37873fe1f54628f7a35326faac92",
+            "bytes": 6296,
+            "clones": 39
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              192.04,
+              193.89,
+              193.57,
+              192.18,
+              193.81
+            ],
+            "tokenize": [
+              3.97,
+              3.97,
+              3.98,
+              4,
+              4
+            ],
+            "cliMedianMs": 193.57,
+            "tokenizeMedianMs": 3.98,
+            "sha256": "37019caf9610a259dd13a781fa55a30a9cba37873fe1f54628f7a35326faac92",
+            "bytes": 6296,
+            "clones": 39
+          },
+          "reportMatches": true,
+          "stockCliReportSha256": "37019caf9610a259dd13a781fa55a30a9cba37873fe1f54628f7a35326faac92"
+        }
+      ]
+    },
+    {
+      "extensions": "jsx",
+      "results": [
+        {
+          "corpus": "bench/repos/nextjs",
+          "typescript-rust-core": {
+            "cli": [
+              659.11,
+              659.15,
+              659.52,
+              658.92,
+              657.64
+            ],
+            "tokenize": [
+              12.22,
+              12.21,
+              11.69,
+              12.12,
+              12.16
+            ],
+            "cliMedianMs": 659.11,
+            "tokenizeMedianMs": 12.16,
+            "sha256": "6187800048ddf5d0f092120cf24d0310ef6e5d1aa75eccd0d5fc53ab25c72bf7",
+            "bytes": 4012,
+            "clones": 23
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              655.39,
+              654.86,
+              651.09,
+              657.53,
+              650.05
+            ],
+            "tokenize": [
+              2.71,
+              2.74,
+              2.75,
+              2.76,
+              2.74
+            ],
+            "cliMedianMs": 654.86,
+            "tokenizeMedianMs": 2.74,
+            "sha256": "6187800048ddf5d0f092120cf24d0310ef6e5d1aa75eccd0d5fc53ab25c72bf7",
+            "bytes": 4012,
+            "clones": 23
+          },
+          "reportMatches": true
+        },
+        {
+          "corpus": "bench/repos/storybook",
+          "typescript-rust-core": {
+            "cli": [
+              195.76,
+              199.18,
+              199.71,
+              201.44,
+              196.53
+            ],
+            "tokenize": [
+              11.37,
+              11.41,
+              11.29,
+              11.58,
+              11.39
+            ],
+            "cliMedianMs": 199.18,
+            "tokenizeMedianMs": 11.39,
+            "sha256": "fa0adc366d2b1551a8e4d1f28acae31c0cca9b421c030d693ff6eb47675e2aef",
+            "bytes": 5909,
+            "clones": 34
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              188.8,
+              197.08,
+              189.23,
+              191.47,
+              192.91
+            ],
+            "tokenize": [
+              2.46,
+              2.63,
+              2.54,
+              2.51,
+              2.53
+            ],
+            "cliMedianMs": 191.47,
+            "tokenizeMedianMs": 2.53,
+            "sha256": "fa0adc366d2b1551a8e4d1f28acae31c0cca9b421c030d693ff6eb47675e2aef",
+            "bytes": 5909,
+            "clones": 34
+          },
+          "reportMatches": true
+        },
+        {
+          "corpus": "bench/repos/gatsby",
+          "typescript-rust-core": {
+            "cli": [
+              225.89,
+              224.86,
+              225.48,
+              221.02,
+              222.7
+            ],
+            "tokenize": [
+              7.61,
+              7.95,
+              8.27,
+              7.77,
+              7.84
+            ],
+            "cliMedianMs": 224.86,
+            "tokenizeMedianMs": 7.84,
+            "sha256": "c6bcdf64a8167b9038b5cd36eda1688e53e4384db9cb84b68cdfaa9d2005e1da",
+            "bytes": 631,
+            "clones": 4
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              218.38,
+              219.18,
+              226.62,
+              218.93,
+              218.91
+            ],
+            "tokenize": [
+              1.73,
+              1.72,
+              1.71,
+              1.77,
+              1.73
+            ],
+            "cliMedianMs": 218.93,
+            "tokenizeMedianMs": 1.73,
+            "sha256": "c6bcdf64a8167b9038b5cd36eda1688e53e4384db9cb84b68cdfaa9d2005e1da",
+            "bytes": 631,
+            "clones": 4
+          },
+          "reportMatches": true
+        }
+      ]
+    },
+    {
+      "extensions": "tsx",
+      "results": [
+        {
+          "corpus": "bench/repos/nextjs",
+          "typescript-rust-core": {
+            "cli": [
+              1054.95,
+              1044.98,
+              1045.76,
+              1068.99,
+              1052.66
+            ],
+            "tokenize": [
+              210.23,
+              206.03,
+              208.27,
+              206.87,
+              210.93
+            ],
+            "cliMedianMs": 1052.66,
+            "tokenizeMedianMs": 208.27,
+            "sha256": "b009f3425670b46a1761df1d25b0e487d84d73f6ee73fede6390e2ffd0994bf6",
+            "bytes": 348548,
+            "clones": 1616
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              920.79,
+              914.85,
+              924.84,
+              930.77,
+              914.71
+            ],
+            "tokenize": [
+              86.41,
+              87.22,
+              86.1,
+              88.25,
+              85.76
+            ],
+            "cliMedianMs": 920.79,
+            "tokenizeMedianMs": 86.41,
+            "sha256": "b009f3425670b46a1761df1d25b0e487d84d73f6ee73fede6390e2ffd0994bf6",
+            "bytes": 348548,
+            "clones": 1616
+          },
+          "reportMatches": true
+        },
+        {
+          "corpus": "bench/repos/material-ui",
+          "typescript-rust-core": {
+            "cli": [
+              674.55,
+              679.54,
+              676.94,
+              670.28,
+              680.92
+            ],
+            "tokenize": [
+              175.56,
+              182.61,
+              185.29,
+              172.83,
+              186.17
+            ],
+            "cliMedianMs": 676.94,
+            "tokenizeMedianMs": 182.61,
+            "sha256": "e5de18eeeedd4f301399b02aeef299c79d03b1eb3224c7704936035966cc3b54",
+            "bytes": 173379,
+            "clones": 1002
+          },
+          "tsrs-rust-core": {
+            "cli": [
+              553.86,
+              556.79,
+              555.14,
+              554.88,
+              562.62
+            ],
+            "tokenize": [
+              64.39,
+              67.86,
+              64.99,
+              64.86,
+              66.29
+            ],
+            "cliMedianMs": 555.14,
+            "tokenizeMedianMs": 64.99,
+            "sha256": "e5de18eeeedd4f301399b02aeef299c79d03b1eb3224c7704936035966cc3b54",
+            "bytes": 173379,
+            "clones": 1002
+          },
+          "reportMatches": true
+        }
+      ]
+    }
+  ]
+}

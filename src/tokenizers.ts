@@ -6,6 +6,8 @@
  */
 import type * as TsAst from 'typescript/ast' with { 'resolution-mode': 'import' };
 import { type RawToken, TS_ID, TS_LIT } from './core';
+import { nativeBinding } from './native-binding';
+import { projectNativeSpans, tsrsDialect } from './native-tokens';
 
 const ts: typeof TsAst = require('typescript/ast');
 
@@ -104,6 +106,13 @@ export function tokenizeTypeScript(
     opts: TokenizeOptions = {},
     scriptKind: TsAst.ScriptKind = ts.ScriptKind.TS
 ): RawToken[] {
+    if (nativeBinding) {
+        const dialect = tsrsDialect(filePath, opts);
+        if (dialect !== undefined && !source.includes('CPD-OFF')) {
+            const spans = nativeBinding.scan(source, dialect);
+            if (spans[0] === 0 && spans[1] === 0) return projectNativeSpans(source, spans, opts);
+        }
+    }
     const o = { ...DEFAULTS, ...opts };
     // Map offsets without parsing an AST.
     const sf = createLineMap(source);
@@ -188,6 +197,12 @@ export function tokenizeTypeScript(
         }
 
         const tokenStart = scanner.getTokenStart();
+        let tokenEnd = scanner.getTokenEnd();
+        // TypeScript 7.1 beta can leave the scanner on '#' in a JSX entity such as &#8209;.
+        if (tokenEnd === tokenStart) {
+            tokenEnd += (source.codePointAt(tokenStart) ?? 0) > 0xffff ? 2 : 1;
+            scanner.resetTokenState(tokenEnd);
+        }
         if (isSuppressed(tokenStart, suppressedRanges)) {
             bumpTemplateDepth(kind); // keep the stack in sync through CPD-OFF
             continue;
@@ -195,12 +210,13 @@ export function tokenizeTypeScript(
 
         if (pmdTypeScript && kind === ts.SyntaxKind.SlashToken && canStartPmdRegexpLiteral(previousTokenKind)) {
             kind = scanner.reScanSlashToken();
+            tokenEnd = scanner.getTokenEnd();
         }
 
         // typescript mode: split part of the template into PMD atoms.
         if (splitTemplates && isTemplatePart(kind)) {
             bumpTemplateDepth(kind);
-            for (const atom of expandTemplateSpan(source, sf, tokenStart, scanner.getTokenEnd(), o)) {
+            for (const atom of expandTemplateSpan(source, sf, tokenStart, tokenEnd, o)) {
                 out.push(atom);
             }
             previousTokenKind = kind;
@@ -226,10 +242,10 @@ export function tokenizeTypeScript(
 
         bumpTemplateDepth(kind); // balance { } inside an interpolation
 
-        const image = normalize(kind, normalizeStringContinuation(scanner.getTokenText()));
+        const image = normalize(kind, normalizeStringContinuation(source.slice(tokenStart, tokenEnd)));
         if (image === null) continue;
         const { line, character } = sf.getLineAndCharacterOfPosition(tokenStart);
-        const end = positionAtTokenEnd(sf, scanner.getTokenEnd());
+        const end = positionAtTokenEnd(sf, tokenEnd);
         out.push({
             image,
             line: line + 1,
@@ -293,16 +309,23 @@ interface LineMap {
 
 function createLineMap(source: string): LineMap {
     const lineStarts = ts.computeLineStarts(source);
+    let line = 0;
     return {
         getLineAndCharacterOfPosition(pos) {
-            let low = 0;
-            let high = lineStarts.length - 1;
-            while (low < high) {
-                const mid = (low + high + 1) >>> 1;
-                if (lineStarts[mid] <= pos) low = mid;
-                else high = mid - 1;
+            // Token positions normally come in source order.
+            if (pos >= lineStarts[line]) {
+                while (line + 1 < lineStarts.length && lineStarts[line + 1] <= pos) line++;
+            } else {
+                let low = 0;
+                let high = line - 1;
+                while (low < high) {
+                    const mid = (low + high + 1) >>> 1;
+                    if (lineStarts[mid] <= pos) low = mid;
+                    else high = mid - 1;
+                }
+                line = low;
             }
-            return { line: low, character: pos - lineStarts[low] };
+            return { line, character: pos - lineStarts[line] };
         },
     };
 }

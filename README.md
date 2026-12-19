@@ -2,7 +2,7 @@
 
 > Fast **copy‑paste detector** for **TypeScript**, **JavaScript**, **JSX/TSX**, **Vue**, **Svelte** and **Angular** — a **PMD CPD‑compatible** duplicate‑code finder you can drop into any project or CI pipeline.
 
- [![AI slop](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/stopslop/main/stopslop-badge.json)](https://github.com/BaryshevRS/stopslop) [![clone-alert](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/clone-alert/main/clone-alert-badge.json)](#duplication-badge) [![npm version](https://img.shields.io/npm/v/clone-alert.svg)](https://www.npmjs.com/package/clone-alert) [![CI](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml/badge.svg)](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml)
+ [![Stop slop](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/stopslop/main/stopslop-badge.json)](https://github.com/BaryshevRS/stopslop) [![clone-alert](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/clone-alert/main/clone-alert-badge.json)](#duplication-badge) [![npm version](https://img.shields.io/npm/v/clone-alert.svg)](https://www.npmjs.com/package/clone-alert) [![CI](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml/badge.svg)](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml)
 
 **clone-alert** finds duplicated and copy‑pasted code across your codebase by comparing **token streams** — the same proven approach as [PMD CPD](https://pmd.github.io/) (Copy‑Paste Detector), but built natively for the JavaScript/TypeScript ecosystem and your frontend templates. Catch code clones, enforce **DRY**, reduce technical debt, and fail your build when duplication creeps in.
 
@@ -53,6 +53,8 @@ npx clone-alert --minimum-tokens 50 --files src
 ```
 
 Requires **Node.js 22.13+**.
+
+The npm package automatically installs a prebuilt native addon on Windows and macOS (x64 and ARM64) and on glibc Linux (x64 and ARM64). It uses tsrs to scan TypeScript, JSX, and TSX and Rust to find duplicates. If the addon is unavailable, the built-in implementation runs automatically. Set `CLONE_ALERT_DISABLE_NATIVE=1` to select the built-in implementation explicitly.
 
 ## Quick start
 

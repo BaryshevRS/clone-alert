@@ -1,0 +1,17 @@
+[package]
+name = "clone-alert-oxc-tokenizer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "tokens.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+oxc_allocator = "=0.163.0"
+oxc_parser = "=0.163.0"
+oxc_span = "=0.163.0"
+
+[profile.release]
+panic = "abort"

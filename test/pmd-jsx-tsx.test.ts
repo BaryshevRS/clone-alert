@@ -75,6 +75,27 @@ describe('JSX and TSX tokenization', () => {
         expect(images).toContain('Hello');
     });
 
+    test.each([
+        ['sample.jsx', ts.ScriptKind.JSX],
+        ['sample.tsx', ts.ScriptKind.TSX],
+    ])('advances past numeric HTML entities in %s', (file, kind) => {
+        const tokens = tokenizeTypeScript(file, '<span>&#8209;</span>', {}, kind);
+
+        expect(tokens.map((token) => token.image)).toEqual([
+            '<',
+            'span',
+            '>',
+            '&',
+            '#',
+            '8209',
+            ';',
+            '</',
+            'span',
+            '>',
+        ]);
+        expect(tokens[4]).toMatchObject({ column: 8, endColumn: 9 });
+    });
+
     test('detects duplicate TSX component structure', () => {
         const cpd = new Cpd({
             minTileSize: 10,

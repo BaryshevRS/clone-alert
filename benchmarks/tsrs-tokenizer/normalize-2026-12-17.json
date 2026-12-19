@@ -1,0 +1,386 @@
+{
+  "environment": {
+    "cpu": "Apple M1",
+    "os": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "node": "v25.9.0",
+    "typescript": "7.1.0-beta",
+    "baseCommit": "4fc6c71",
+    "rustCoreCommit": "50de374",
+    "angularComponentsCommit": "f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8",
+    "tsrsScanner": "7.1.0-beta.tsrs9"
+  },
+  "options": [
+    "--extensions",
+    "ts",
+    "--format",
+    "xml",
+    "--ignore-identifiers",
+    "--ignore-literals",
+    "--no-config",
+    "--no-gitignore",
+    "--no-fail-on-violation"
+  ],
+  "limits": {
+    "v8OldSpaceMiB": 640,
+    "peakRssMiB": 896,
+    "seconds": 20
+  },
+  "runs": 3,
+  "warmups": 1,
+  "results": [
+    {
+      "corpus": "bench/repos/angular-components/src/cdk/table",
+      "minimumTokens": 20,
+      "reportSha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7",
+      "medians": {
+        "typescript": {
+          "cliMs": 3149.7,
+          "tokenizeMs": 28.89,
+          "peakRssBytes": 267010048
+        },
+        "typescript-rust-core": {
+          "cliMs": 1331.35,
+          "tokenizeMs": 28.98,
+          "peakRssBytes": 119881728
+        },
+        "tsrs-rust-core": {
+          "cliMs": 1317.49,
+          "tokenizeMs": 6.56,
+          "peakRssBytes": 121962496
+        }
+      },
+      "warmups": {
+        "typescript": {
+          "cliMs": 3209.98,
+          "tokenizeMs": 28.67,
+          "peakRssBytes": 267943936
+        },
+        "typescript-rust-core": {
+          "cliMs": 1329.77,
+          "tokenizeMs": 28.48,
+          "peakRssBytes": 120307712
+        },
+        "tsrs-rust-core": {
+          "cliMs": 1312.95,
+          "tokenizeMs": 6.04,
+          "peakRssBytes": 120209408
+        }
+      },
+      "samples": {
+        "typescript": [
+          {
+            "cliMs": 3210.96,
+            "tokenizeMs": 28.89,
+            "peakRssBytes": 267010048
+          },
+          {
+            "cliMs": 3149.7,
+            "tokenizeMs": 28.42,
+            "peakRssBytes": 268255232
+          },
+          {
+            "cliMs": 3128.35,
+            "tokenizeMs": 29.2,
+            "peakRssBytes": 266698752
+          }
+        ],
+        "typescript-rust-core": [
+          {
+            "cliMs": 1327.85,
+            "tokenizeMs": 28.76,
+            "peakRssBytes": 119881728
+          },
+          {
+            "cliMs": 1331.35,
+            "tokenizeMs": 28.98,
+            "peakRssBytes": 119799808
+          },
+          {
+            "cliMs": 1352.67,
+            "tokenizeMs": 29.26,
+            "peakRssBytes": 119947264
+          }
+        ],
+        "tsrs-rust-core": [
+          {
+            "cliMs": 1306.1,
+            "tokenizeMs": 6.56,
+            "peakRssBytes": 120274944
+          },
+          {
+            "cliMs": 1317.49,
+            "tokenizeMs": 6.57,
+            "peakRssBytes": 121962496
+          },
+          {
+            "cliMs": 1360.5,
+            "tokenizeMs": 5.99,
+            "peakRssBytes": 123633664
+          }
+        ]
+      }
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "minimumTokens": 500,
+      "reportSha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5",
+      "medians": {
+        "typescript": {
+          "cliMs": 4152.6,
+          "tokenizeMs": 366.05,
+          "peakRssBytes": 569819136
+        },
+        "typescript-rust-core": {
+          "cliMs": 2498.23,
+          "tokenizeMs": 364.25,
+          "peakRssBytes": 512147456
+        },
+        "tsrs-rust-core": {
+          "cliMs": 2217.38,
+          "tokenizeMs": 144.13,
+          "peakRssBytes": 467976192
+        }
+      },
+      "warmups": {
+        "typescript": {
+          "cliMs": 4401.11,
+          "tokenizeMs": 358.88,
+          "peakRssBytes": 569606144
+        },
+        "typescript-rust-core": {
+          "cliMs": 2467.43,
+          "tokenizeMs": 363.27,
+          "peakRssBytes": 511639552
+        },
+        "tsrs-rust-core": {
+          "cliMs": 2300.17,
+          "tokenizeMs": 143.5,
+          "peakRssBytes": 468205568
+        }
+      },
+      "samples": {
+        "typescript": [
+          {
+            "cliMs": 4152.6,
+            "tokenizeMs": 364.51,
+            "peakRssBytes": 517046272
+          },
+          {
+            "cliMs": 4161.67,
+            "tokenizeMs": 366.05,
+            "peakRssBytes": 569819136
+          },
+          {
+            "cliMs": 4131.68,
+            "tokenizeMs": 366.88,
+            "peakRssBytes": 574259200
+          }
+        ],
+        "typescript-rust-core": [
+          {
+            "cliMs": 2507.16,
+            "tokenizeMs": 366.08,
+            "peakRssBytes": 512147456
+          },
+          {
+            "cliMs": 2429.2,
+            "tokenizeMs": 364.25,
+            "peakRssBytes": 511672320
+          },
+          {
+            "cliMs": 2498.23,
+            "tokenizeMs": 362.65,
+            "peakRssBytes": 534544384
+          }
+        ],
+        "tsrs-rust-core": [
+          {
+            "cliMs": 2228.8,
+            "tokenizeMs": 146.67,
+            "peakRssBytes": 466223104
+          },
+          {
+            "cliMs": 2216.09,
+            "tokenizeMs": 141.8,
+            "peakRssBytes": 494632960
+          },
+          {
+            "cliMs": 2217.38,
+            "tokenizeMs": 144.13,
+            "peakRssBytes": 467976192
+          }
+        ]
+      }
+    }
+  ],
+  "tokenParity": {
+    "both": [
+      {
+        "corpus": "bench/repos/nextjs",
+        "engine": "tsrs",
+        "files": 11212,
+        "nativeFiles": 11212,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 11212,
+        "identicalFiles": 11212,
+        "typescriptTokens": 5763067,
+        "candidateTokens": 5763067,
+        "identicalTokens": 5763067,
+        "examples": []
+      },
+      {
+        "corpus": "bench/repos/angular-components",
+        "engine": "tsrs",
+        "files": 2335,
+        "nativeFiles": 2335,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 2335,
+        "identicalFiles": 2335,
+        "typescriptTokens": 2091892,
+        "candidateTokens": 2091892,
+        "identicalTokens": 2091892,
+        "examples": []
+      },
+      {
+        "corpus": "bench/repos/nx",
+        "engine": "tsrs",
+        "files": 4737,
+        "nativeFiles": 4737,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 4737,
+        "identicalFiles": 4737,
+        "typescriptTokens": 13790646,
+        "candidateTokens": 13790646,
+        "identicalTokens": 13790646,
+        "examples": []
+      },
+      {
+        "corpus": "bench/repos/material-ui",
+        "engine": "tsrs",
+        "files": 2659,
+        "nativeFiles": 2659,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 2659,
+        "identicalFiles": 2659,
+        "typescriptTokens": 1020398,
+        "candidateTokens": 1020398,
+        "identicalTokens": 1020398,
+        "examples": []
+      },
+      {
+        "corpus": "bench/repos/storybook",
+        "engine": "tsrs",
+        "files": 3581,
+        "nativeFiles": 3581,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 3581,
+        "identicalFiles": 3581,
+        "typescriptTokens": 3387246,
+        "candidateTokens": 3387246,
+        "identicalTokens": 3387246,
+        "examples": []
+      },
+      {
+        "corpus": "bench/repos/gatsby",
+        "engine": "tsrs",
+        "files": 1109,
+        "nativeFiles": 1109,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 1109,
+        "identicalFiles": 1109,
+        "typescriptTokens": 1008716,
+        "candidateTokens": 1008716,
+        "identicalTokens": 1008716,
+        "examples": []
+      },
+      {
+        "corpus": "bench/repos/react",
+        "engine": "tsrs",
+        "files": 550,
+        "nativeFiles": 550,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 550,
+        "identicalFiles": 550,
+        "typescriptTokens": 452073,
+        "candidateTokens": 452073,
+        "identicalTokens": 452073,
+        "examples": []
+      }
+    ],
+    "ignoreIdentifiers": [
+      {
+        "corpus": "bench/repos/nextjs",
+        "engine": "tsrs",
+        "files": 11212,
+        "nativeFiles": 11212,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 11212,
+        "identicalFiles": 11212,
+        "typescriptTokens": 5763067,
+        "candidateTokens": 5763067,
+        "identicalTokens": 5763067,
+        "examples": []
+      }
+    ],
+    "ignoreLiterals": [
+      {
+        "corpus": "bench/repos/nextjs",
+        "engine": "tsrs",
+        "files": 11212,
+        "nativeFiles": 11212,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 11212,
+        "identicalFiles": 11212,
+        "typescriptTokens": 5763067,
+        "candidateTokens": 5763067,
+        "identicalTokens": 5763067,
+        "examples": []
+      }
+    ],
+    "bothWithoutPmdTokenization": [
+      {
+        "corpus": "bench/repos/nextjs",
+        "engine": "tsrs",
+        "files": 11212,
+        "nativeFiles": 11212,
+        "diagnosticFiles": 0,
+        "fatalFiles": 0,
+        "unsupportedFiles": 0,
+        "regexpFallbacks": 0,
+        "identicalNativeFiles": 11212,
+        "identicalFiles": 11212,
+        "typescriptTokens": 3168292,
+        "candidateTokens": 3168292,
+        "identicalTokens": 3168292,
+        "examples": []
+      }
+    ]
+  }
+}

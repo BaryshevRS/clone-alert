@@ -1,0 +1,188 @@
+{
+  "environment": {
+    "cpu": "Apple M1",
+    "os": "macOS 26.5.2 arm64",
+    "node": "v25.9.0",
+    "typescript": "7.1.0-beta",
+    "baseCommit": "4fc6c71",
+    "rustCoreCommit": "50de374",
+    "angularComponentsCommit": "f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8"
+  },
+  "options": [
+    "--extensions",
+    "ts",
+    "--format",
+    "xml",
+    "--ignore-identifiers",
+    "--ignore-literals",
+    "--no-config",
+    "--no-gitignore",
+    "--no-fail-on-violation"
+  ],
+  "runs": 3,
+  "warmups": 1,
+  "results": [
+    {
+      "corpus": "bench/repos/angular-components/src/cdk/table",
+      "minimumTokens": 20,
+      "stock": {
+        "cliMs": 3133.43,
+        "engineMs": 2783.13,
+        "peakRssBytes": 266485760,
+        "matches": 1336
+      },
+      "rust": {
+        "cliMs": 1324.32,
+        "engineMs": 983.35,
+        "peakRssBytes": 120258560,
+        "matches": 1336
+      },
+      "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7",
+      "warmups": {
+        "stock": {
+          "cliMs": 3189.86,
+          "engineMs": 2802.57,
+          "peakRssBytes": 264536064,
+          "matches": 1336,
+          "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7"
+        },
+        "rust": {
+          "cliMs": 1333.18,
+          "engineMs": 986.42,
+          "peakRssBytes": 120274944,
+          "matches": 1336,
+          "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7"
+        }
+      },
+      "samples": {
+        "stock": [
+          {
+            "cliMs": 3133.43,
+            "engineMs": 2783.13,
+            "peakRssBytes": 265912320,
+            "matches": 1336,
+            "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7"
+          },
+          {
+            "cliMs": 3130.77,
+            "engineMs": 2779.44,
+            "peakRssBytes": 266485760,
+            "matches": 1336,
+            "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7"
+          },
+          {
+            "cliMs": 3158.12,
+            "engineMs": 2802.75,
+            "peakRssBytes": 266567680,
+            "matches": 1336,
+            "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7"
+          }
+        ],
+        "rust": [
+          {
+            "cliMs": 1335.23,
+            "engineMs": 990.41,
+            "peakRssBytes": 120258560,
+            "matches": 1336,
+            "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7"
+          },
+          {
+            "cliMs": 1324.32,
+            "engineMs": 983.35,
+            "peakRssBytes": 120127488,
+            "matches": 1336,
+            "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7"
+          },
+          {
+            "cliMs": 1324.0,
+            "engineMs": 982.69,
+            "peakRssBytes": 120406016,
+            "matches": 1336,
+            "sha256": "14d83743014d639edaca655070d03a3ff8258dfda494fa474ad07d44d987e7e7"
+          }
+        ]
+      }
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "minimumTokens": 500,
+      "stock": {
+        "cliMs": 4103.55,
+        "engineMs": 2903.85,
+        "peakRssBytes": 569442304,
+        "matches": 2795
+      },
+      "rust": {
+        "cliMs": 2460.79,
+        "engineMs": 1224.6,
+        "peakRssBytes": 499924992,
+        "matches": 2795
+      },
+      "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5",
+      "warmups": {
+        "stock": {
+          "cliMs": 4525.2,
+          "engineMs": 2944.76,
+          "peakRssBytes": 575406080,
+          "matches": 2795,
+          "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5"
+        },
+        "rust": {
+          "cliMs": 2472.48,
+          "engineMs": 1221.01,
+          "peakRssBytes": 502562816,
+          "matches": 2795,
+          "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5"
+        }
+      },
+      "samples": {
+        "stock": [
+          {
+            "cliMs": 4113.39,
+            "engineMs": 2924.1,
+            "peakRssBytes": 559611904,
+            "matches": 2795,
+            "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5"
+          },
+          {
+            "cliMs": 4103.55,
+            "engineMs": 2903.85,
+            "peakRssBytes": 569442304,
+            "matches": 2795,
+            "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5"
+          },
+          {
+            "cliMs": 4092.48,
+            "engineMs": 2900.45,
+            "peakRssBytes": 576667648,
+            "matches": 2795,
+            "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5"
+          }
+        ],
+        "rust": [
+          {
+            "cliMs": 2460.79,
+            "engineMs": 1224.6,
+            "peakRssBytes": 499924992,
+            "matches": 2795,
+            "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5"
+          },
+          {
+            "cliMs": 2397.06,
+            "engineMs": 1238.47,
+            "peakRssBytes": 499302400,
+            "matches": 2795,
+            "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5"
+          },
+          {
+            "cliMs": 2476.77,
+            "engineMs": 1222.38,
+            "peakRssBytes": 511393792,
+            "matches": 2795,
+            "sha256": "631e4eff1468f12f4ec9a048f13f27f4d410fa0ea29598f0e484e671efa966e5"
+          }
+        ]
+      }
+    }
+  ]
+}

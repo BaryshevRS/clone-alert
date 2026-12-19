@@ -1,0 +1,123 @@
+{
+  "date": "2026-11-18",
+  "before": "clone-alert 1.1.5 source with TypeScript 6.0.3",
+  "after": "clone-alert worktree with TypeScript 7.1.0-beta",
+  "node": "v25.9.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M1",
+  "runs": 5,
+  "protocol": "One warm-up per version, then five timed CLI runs in alternating order. Pure .ts files, minimum-tokens 50, ai report, no gitignore. Reports must have identical SHA-256 hashes.",
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "beforeMs": [
+        696,
+        699,
+        696,
+        701,
+        708
+      ],
+      "afterMs": [
+        451,
+        445,
+        526,
+        449,
+        458
+      ],
+      "beforeMedianMs": 699,
+      "afterMedianMs": 451,
+      "speedup": 1.55,
+      "reportSha256": "111ac8e8d18016f50403e6cacf0b756a6c9837d646f5ba4ec90429c6e1b769af",
+      "reportBytes": 229973
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "beforeMs": [
+        1623,
+        1663,
+        1742,
+        1621,
+        1685
+      ],
+      "afterMs": [
+        1151,
+        956,
+        970,
+        996,
+        992
+      ],
+      "beforeMedianMs": 1663,
+      "afterMedianMs": 992,
+      "speedup": 1.68,
+      "reportSha256": "5063d26f126748ce46cbb3fa21fa0c4ae3d232702eb76d9cc4a72ff855fd1563",
+      "reportBytes": 1187245
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "beforeMs": [
+        2583,
+        2613,
+        2501,
+        2548,
+        2538
+      ],
+      "afterMs": [
+        1655,
+        1662,
+        1710,
+        1658,
+        1711
+      ],
+      "beforeMedianMs": 2548,
+      "afterMedianMs": 1662,
+      "speedup": 1.53,
+      "reportSha256": "b98d3ec000fbe79ccceab6931f66def146af6900dc960b99b39f89d8f8ea61ae",
+      "reportBytes": 5448434
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "beforeMs": [
+        4823,
+        4887,
+        4666,
+        4825,
+        4802
+      ],
+      "afterMs": [
+        3798,
+        3851,
+        3789,
+        3756,
+        3746
+      ],
+      "beforeMedianMs": 4823,
+      "afterMedianMs": 3789,
+      "speedup": 1.27,
+      "reportSha256": "c087fbde7f94a316a55603a55c650d0f08a0979031e03ab370637ce20af00051",
+      "reportBytes": 36901639
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "beforeMs": [
+        8081,
+        8176,
+        8056,
+        8080,
+        8061
+      ],
+      "afterMs": [
+        6441,
+        6442,
+        6971,
+        6552,
+        6419
+      ],
+      "beforeMedianMs": 8080,
+      "afterMedianMs": 6442,
+      "speedup": 1.25,
+      "reportSha256": "1a9b2cb6ed9f9aefeb63e3596d77b7b95cbf56385c45a511b1e5e722a479ed3c",
+      "reportBytes": 40057610
+    }
+  ]
+}
