@@ -11,7 +11,7 @@ const platforms = [
     'win32-arm64',
     'win32-x64',
 ];
-const packageName = (platform) => `@baryshevrs/clone-alert-${platform}`;
+const packageName = (platform) => `@clone-alert/${platform}`;
 const manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 const target = process.argv[2];
 if (target !== 'main' && !platforms.includes(target)) throw new Error(`Invalid package target ${target}`);

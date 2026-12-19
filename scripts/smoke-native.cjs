@@ -12,7 +12,7 @@ const bindingPath = path.join(path.dirname(entry), 'native-binding.js');
 const expected = process.argv[3] !== '--fallback';
 if (expected) {
     const target = `${process.platform}-${process.arch}${process.platform === 'linux' ? '-gnu' : ''}`;
-    const addon = createRequire(entry)(`@baryshevrs/clone-alert-${target}`);
+    const addon = createRequire(entry)(`@clone-alert/${target}`);
     assert.equal(typeof addon.scan, 'function');
     assert.equal(typeof addon.analyze, 'function');
 }

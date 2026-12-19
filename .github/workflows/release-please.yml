@@ -9,10 +9,6 @@ on:
         description: Existing release tag to publish or resume (for example v2.1.0)
         required: true
         type: string
-      bootstrap:
-        description: Stage first versions of new native packages with the npm bootstrap secret
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -77,25 +73,11 @@ jobs:
         run: |
           node scripts/pack-native.mjs main
           npm pack ./release-packages/main --ignore-scripts --pack-destination release-packages/tarballs
-      - name: Stage new native packages
-        if: inputs.bootstrap
-        env:
-          NPM_BOOTSTRAP_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
-        run: |
-          : "${NPM_BOOTSTRAP_TOKEN:?Configure the scoped npm staging token}"
-          config="$RUNNER_TEMP/clone-alert-bootstrap.npmrc"
-          printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_BOOTSTRAP_TOKEN}' > "$config"
-          export NPM_CONFIG_USERCONFIG="$config"
-          for archive in release-packages/tarballs/baryshevrs-*.tgz; do
-            npm stage publish "$archive" --access public
-          done
       - name: Publish prebuilt binaries and the main package
-        if: ${{ !inputs.bootstrap }}
         run: |
           version="$(node -p "require('./package.json').version")"
           mapfile -t packages < <(node -p "Object.keys(require('./release-packages/main/package.json').optionalDependencies).join('\n')")
-          archives=(release-packages/tarballs/baryshevrs-*.tgz)
-          test "${#archives[@]}" -eq "${#packages[@]}"
+          test "${#packages[@]}" -eq 6
           for package in "${packages[@]}"; do
             name="${package#@}"
             archive="release-packages/tarballs/${name/\//-}-${version}.tgz"
@@ -118,7 +100,6 @@ jobs:
           node scripts/smoke-native.cjs release-packages/registry-smoke
           npm dist-tag add "clone-alert@$version" latest
       - name: Move major tag for the Marketplace Action
-        if: ${{ !inputs.bootstrap }}
         run: |
           MAJOR="$(node -p "require('./package.json').version.split('.')[0]")"
           git config user.name "github-actions[bot]"
