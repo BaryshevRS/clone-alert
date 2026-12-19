@@ -12,7 +12,7 @@
           "libraries": [
             "<(module_root_dir)/target/release/clone_alert_tsrs_scanner.lib",
             "advapi32.lib", "bcrypt.lib", "dbghelp.lib", "ntdll.lib",
-            "kernel32.lib", "userenv.lib", "ws2_32.lib"
+            "kernel32.lib", "Synchronization.lib", "userenv.lib", "ws2_32.lib"
           ]
         }],
         ["OS=='mac'", {

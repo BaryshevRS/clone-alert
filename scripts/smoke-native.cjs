@@ -5,7 +5,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const cwd = path.resolve(process.argv[2]);
-const entry = require.resolve('clone-alert', { paths: [cwd] });
+const consumer = createRequire(path.join(cwd, 'package.json'));
+const entry = consumer.resolve('clone-alert');
 const bin = path.join(path.dirname(entry), 'cli.js');
 const bindingPath = path.join(path.dirname(entry), 'native-binding.js');
 const expected = process.argv[3] !== '--fallback';
