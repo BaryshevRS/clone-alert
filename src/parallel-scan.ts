@@ -7,6 +7,32 @@ export const scanBatchSize = 16;
 
 type Batch = { files: ScanResult[] } | { error: Error };
 
+function requestBatch(worker: Worker, batch: readonly string[], failure: Error | undefined): Promise<Batch> {
+    return new Promise<Batch>((resolve) => {
+        if (failure) {
+            resolve({ error: failure });
+            return;
+        }
+        function settle(value: Batch) {
+            worker.off('message', onMessage);
+            worker.off('error', onError);
+            worker.off('exit', onExit);
+            resolve(value);
+        }
+        const onMessage = (files: ScanResult[]) => settle({ files });
+        const onError = (error: Error) => settle({ error });
+        const onExit = (code: number) => onError(new Error(`Scan worker exited with code ${code}`));
+        worker.once('message', onMessage);
+        worker.once('error', onError);
+        worker.once('exit', onExit);
+        try {
+            worker.postMessage(batch);
+        } catch (error) {
+            onError(error as Error);
+        }
+    });
+}
+
 export async function* scanInParallel(paths: readonly string[], options: TokenizeOptions): AsyncGenerator<ScanResult> {
     const workers: Worker[] = [];
     const pending: { worker: Worker; result: Promise<Batch> }[] = [];
@@ -17,30 +43,7 @@ export async function* scanInParallel(paths: readonly string[], options: Tokeniz
         if (cursor >= paths.length) return;
         const batch = paths.slice(cursor, cursor + scanBatchSize);
         cursor += batch.length;
-        const result = new Promise<Batch>((resolve) => {
-            const failure = failures.get(worker);
-            if (failure) {
-                resolve({ error: failure });
-                return;
-            }
-            function settle(value: Batch) {
-                worker.off('message', onMessage);
-                worker.off('error', onError);
-                worker.off('exit', onExit);
-                resolve(value);
-            }
-            const onMessage = (files: ScanResult[]) => settle({ files });
-            const onError = (error: Error) => settle({ error });
-            const onExit = (code: number) => onError(new Error(`Scan worker exited with code ${code}`));
-            worker.once('message', onMessage);
-            worker.once('error', onError);
-            worker.once('exit', onExit);
-            try {
-                worker.postMessage(batch);
-            } catch (error) {
-                onError(error as Error);
-            }
-        });
+        const result = requestBatch(worker, batch, failures.get(worker));
         pending.push({ worker, result });
     }
 

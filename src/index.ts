@@ -73,13 +73,7 @@ export class Cpd {
             const all: RawToken[] = [...script];
 
             if (this.opts.angularInlineTemplates && source.includes('@Component')) {
-                for (const tpl of extractAngularInlineTemplates(filePath, source)) {
-                    const tplTokens = tokenizeAngularHtml(filePath, tpl.code, { line: tpl.line, col: tpl.col }, tok);
-                    if (tplTokens.length) {
-                        all.push({ image: '', line: tpl.line, column: tpl.col, barrier: true });
-                        all.push(...tplTokens);
-                    }
-                }
+                this.appendAngularTemplates(filePath, source, tok, all);
             }
             this.core.addFile(filePath, all);
             return;
@@ -108,6 +102,14 @@ export class Cpd {
 
         const language = treeSitterLanguage(ext);
         if (language) this.core.addFile(filePath, tokenizeTreeSitter(language, source, tok));
+    }
+
+    private appendAngularTemplates(filePath: string, source: string, options: TokenizeOptions, tokens: RawToken[]) {
+        for (const tpl of extractAngularInlineTemplates(filePath, source)) {
+            const template = tokenizeAngularHtml(filePath, tpl.code, { line: tpl.line, col: tpl.col }, options);
+            if (template.length === 0) continue;
+            tokens.push({ image: '', line: tpl.line, column: tpl.col, barrier: true }, ...template);
+        }
     }
 
     public run(): Match[] {

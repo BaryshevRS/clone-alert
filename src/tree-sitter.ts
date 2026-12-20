@@ -3,7 +3,7 @@ import { type RawToken, S, TS_ID, TS_LIT } from './core';
 import { CpdSuppression } from './cpd-suppression';
 import { createLineMap } from './source-positions';
 import type { TokenizeOptions } from './tokenizers';
-import type { TreeSitterLanguage } from './tree-sitter/language';
+import type { TreeSitterLanguage, TreeSitterRules } from './tree-sitter/language';
 import { languages, treeSitterLanguage } from './tree-sitter/languages';
 
 export { treeSitterLanguage } from './tree-sitter/languages';
@@ -83,25 +83,15 @@ export function tokenizeTreeSitter(language: TreeSitterLanguage, source: string,
     const sf = createLineMap(source);
     const prefix = `${S}${language.id}:`;
     const tokens: RawToken[] = [];
-    const pending = [root];
     const suppression = new CpdSuppression();
 
-    while (pending.length > 0) {
-        const node = pending.pop()!;
+    for (const node of tokenNodes(root, rules)) {
         const kind = node.kind();
-        const comment = rules.comments.has(kind);
         const literal = rules.atomicLiterals.has(kind);
-        if (!comment && !literal) {
-            const children = node.children();
-            if (children.length > 0) {
-                for (let i = children.length - 1; i >= 0; i--) pending.push(children[i]);
-                continue;
-            }
-        }
         const { start, end } = node.range();
         if (start.index >= end.index) continue;
         const text = source.slice(start.index, end.index);
-        if (comment) {
+        if (rules.comments.has(kind)) {
             suppression.addComment(text);
             continue;
         }
@@ -121,4 +111,19 @@ export function tokenizeTreeSitter(language: TreeSitterLanguage, source: string,
         });
     }
     return tokens;
+}
+
+function* tokenNodes(root: SyntaxNode, rules: TreeSitterRules): Generator<SyntaxNode> {
+    const pending = [root];
+    while (pending.length > 0) {
+        const node = pending.pop()!;
+        const kind = node.kind();
+        if (rules.comments.has(kind) || rules.atomicLiterals.has(kind)) {
+            yield node;
+            continue;
+        }
+        const children = node.children();
+        if (children.length === 0) yield node;
+        for (let i = children.length - 1; i >= 0; i--) pending.push(children[i]);
+    }
 }

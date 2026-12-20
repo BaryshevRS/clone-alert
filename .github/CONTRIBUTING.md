@@ -10,10 +10,13 @@ not a design choice.
 Requires Node.js 22.13+ (CI runs on 24).
 
 ```sh
-pnpm install       # also installs the commit-msg hook via simple-git-hooks
+pnpm install       # installs commit-msg and pre-push via simple-git-hooks
 pnpm run build     # tsc -> dist/ (the CLI is dist/cli.js)
 pnpm test          # builds, then runs the full vitest suite
 ```
+
+When updating an existing checkout, run `pnpm exec simple-git-hooks` to install
+the new hook. Pre-push and CI both run `pnpm run prepublishOnly`.
 
 Tests import from `dist/`, so **rebuild (`pnpm run build`) before running vitest
 directly** after editing `src/`. The `pnpm test` script already chains the build.

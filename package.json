@@ -85,7 +85,8 @@
     "release": "pnpm publish"
   },
   "simple-git-hooks": {
-    "commit-msg": "pnpm exec commitlint --edit \"$1\""
+    "commit-msg": "pnpm exec commitlint --edit \"$1\"",
+    "pre-push": "pnpm run prepublishOnly"
   },
   "peerDependencies": {
     "@angular/compiler": ">=17.0.0",
