@@ -86,10 +86,6 @@ def main():
     data = {
         "environment": {
             "node": subprocess.check_output([node, "--version"], text=True).strip(),
-            "platform": platform.platform(),
-            "cpu": subprocess.check_output(
-                [node, "-p", 'require("node:os").cpus()[0].model'], text=True,
-            ).strip(),
             "tsrsScanner": reference["tsrsScanner"],
             "rustCoreCommit": reference["rustCoreCommit"],
         },

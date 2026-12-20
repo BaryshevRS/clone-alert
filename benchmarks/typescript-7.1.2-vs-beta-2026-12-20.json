@@ -1,0 +1,340 @@
+{
+  "measuredAt": "2026-12-20T13:26:40.444847+03:00",
+  "cloneAlertCommit": "bdfd03471bbb75c8ddec2e471db21a79dc57d65e",
+  "node": "v25.9.0",
+  "versions": [
+    "7.1.0-beta",
+    "7.1.2"
+  ],
+  "nativeDisabled": true,
+  "heapLimitMiB": 1200,
+  "rssScope": "Peak CLI process RSS",
+  "warmupsPerVariant": 1,
+  "measuredRunsPerVariant": 5,
+  "cliFlags": [
+    "--workers",
+    "1",
+    "--extensions",
+    "ts,tsx,jsx,js,mts,cts,mjs,cjs,html",
+    "--angular-inline-templates",
+    "--minimum-tokens",
+    "50",
+    "--format",
+    "ai",
+    "--no-config",
+    "--no-gitignore",
+    "--no-fail-on-violation"
+  ],
+  "results": [
+    {
+      "corpus": "nest",
+      "corpusCommit": "619bb1bc602b68d4ef2bae02dde1a202d55788f3",
+      "7.1.0-beta": {
+        "medianMs": 430.27,
+        "medianPeakRssMiB": 188.64,
+        "reportSha256": "8af6cefa0a54460fe5a8c1eee851259eaf4f2dce8c163a70fa46c6f780a48ee8",
+        "samples": [
+          {
+            "ms": 432.96,
+            "peakRssMiB": 188.72
+          },
+          {
+            "ms": 430.27,
+            "peakRssMiB": 188.75
+          },
+          {
+            "ms": 427.68,
+            "peakRssMiB": 188.25
+          },
+          {
+            "ms": 431.37,
+            "peakRssMiB": 188.3
+          },
+          {
+            "ms": 429.96,
+            "peakRssMiB": 188.64
+          }
+        ]
+      },
+      "7.1.2": {
+        "medianMs": 429.66,
+        "medianPeakRssMiB": 188.27,
+        "reportSha256": "8af6cefa0a54460fe5a8c1eee851259eaf4f2dce8c163a70fa46c6f780a48ee8",
+        "samples": [
+          {
+            "ms": 429.66,
+            "peakRssMiB": 188.17
+          },
+          {
+            "ms": 426.5,
+            "peakRssMiB": 188.27
+          },
+          {
+            "ms": 428.31,
+            "peakRssMiB": 188.03
+          },
+          {
+            "ms": 429.99,
+            "peakRssMiB": 188.28
+          },
+          {
+            "ms": 431.03,
+            "peakRssMiB": 188.72
+          }
+        ]
+      },
+      "reportsIdentical": true,
+      "timeChangePercent": -0.14,
+      "rssChangePercent": -0.2
+    },
+    {
+      "corpus": "angular-components",
+      "corpusCommit": "f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8",
+      "7.1.0-beta": {
+        "medianMs": 1785.28,
+        "medianPeakRssMiB": 457.81,
+        "reportSha256": "8493847ab7745d36d21daf553ad50408eaa5c2d1ae4a949e68807625260792e1",
+        "samples": [
+          {
+            "ms": 1786.47,
+            "peakRssMiB": 458.92
+          },
+          {
+            "ms": 1778.04,
+            "peakRssMiB": 457.81
+          },
+          {
+            "ms": 1785.28,
+            "peakRssMiB": 468.58
+          },
+          {
+            "ms": 1774.46,
+            "peakRssMiB": 452.77
+          },
+          {
+            "ms": 2072.15,
+            "peakRssMiB": 453.17
+          }
+        ]
+      },
+      "7.1.2": {
+        "medianMs": 1867.59,
+        "medianPeakRssMiB": 451.17,
+        "reportSha256": "8493847ab7745d36d21daf553ad50408eaa5c2d1ae4a949e68807625260792e1",
+        "samples": [
+          {
+            "ms": 1873.8,
+            "peakRssMiB": 448.36
+          },
+          {
+            "ms": 1893.45,
+            "peakRssMiB": 453.23
+          },
+          {
+            "ms": 1761.48,
+            "peakRssMiB": 451.17
+          },
+          {
+            "ms": 1867.59,
+            "peakRssMiB": 452.02
+          },
+          {
+            "ms": 1761.17,
+            "peakRssMiB": 451.02
+          }
+        ]
+      },
+      "reportsIdentical": true,
+      "timeChangePercent": 4.61,
+      "rssChangePercent": -1.45
+    },
+    {
+      "corpus": "playwright",
+      "corpusCommit": "51fa5badd8d4c2648bb21751668223190818f1c7",
+      "7.1.0-beta": {
+        "medianMs": 1743.82,
+        "medianPeakRssMiB": 679.73,
+        "reportSha256": "db48c57c8248870ee565068c510274b08e67506fb9ca48462f7bd706e314dc12",
+        "samples": [
+          {
+            "ms": 1740.54,
+            "peakRssMiB": 679.73
+          },
+          {
+            "ms": 1743.82,
+            "peakRssMiB": 677.95
+          },
+          {
+            "ms": 1761.69,
+            "peakRssMiB": 745.95
+          },
+          {
+            "ms": 1708.5,
+            "peakRssMiB": 680.48
+          },
+          {
+            "ms": 1755.39,
+            "peakRssMiB": 676.94
+          }
+        ]
+      },
+      "7.1.2": {
+        "medianMs": 1737.41,
+        "medianPeakRssMiB": 676.28,
+        "reportSha256": "db48c57c8248870ee565068c510274b08e67506fb9ca48462f7bd706e314dc12",
+        "samples": [
+          {
+            "ms": 1753.58,
+            "peakRssMiB": 673.06
+          },
+          {
+            "ms": 1737.41,
+            "peakRssMiB": 675.16
+          },
+          {
+            "ms": 1734.0,
+            "peakRssMiB": 676.28
+          },
+          {
+            "ms": 1704.47,
+            "peakRssMiB": 677.86
+          },
+          {
+            "ms": 1775.59,
+            "peakRssMiB": 678.67
+          }
+        ]
+      },
+      "reportsIdentical": true,
+      "timeChangePercent": -0.37,
+      "rssChangePercent": -0.51
+    },
+    {
+      "corpus": "nextjs",
+      "corpusCommit": null,
+      "7.1.0-beta": {
+        "medianMs": 5626.82,
+        "medianPeakRssMiB": 1498.94,
+        "reportSha256": "5d80808e697868e17d1fade473ff66eea653385d98480db12b48728a80d71132",
+        "samples": [
+          {
+            "ms": 5687.33,
+            "peakRssMiB": 1499.42
+          },
+          {
+            "ms": 5626.82,
+            "peakRssMiB": 1499.47
+          },
+          {
+            "ms": 5569.97,
+            "peakRssMiB": 1497.75
+          },
+          {
+            "ms": 5607.04,
+            "peakRssMiB": 1494.23
+          },
+          {
+            "ms": 5781.76,
+            "peakRssMiB": 1498.94
+          }
+        ]
+      },
+      "7.1.2": {
+        "medianMs": 5665.74,
+        "medianPeakRssMiB": 1497.05,
+        "reportSha256": "5d80808e697868e17d1fade473ff66eea653385d98480db12b48728a80d71132",
+        "samples": [
+          {
+            "ms": 5685.59,
+            "peakRssMiB": 1500.97
+          },
+          {
+            "ms": 5665.74,
+            "peakRssMiB": 1495.11
+          },
+          {
+            "ms": 5562.29,
+            "peakRssMiB": 1497.05
+          },
+          {
+            "ms": 5669.1,
+            "peakRssMiB": 1499.41
+          },
+          {
+            "ms": 5658.0,
+            "peakRssMiB": 1495.52
+          }
+        ]
+      },
+      "reportsIdentical": true,
+      "timeChangePercent": 0.69,
+      "rssChangePercent": -0.13
+    },
+    {
+      "corpus": "nx",
+      "corpusCommit": null,
+      "7.1.0-beta": {
+        "medianMs": 4267.89,
+        "medianPeakRssMiB": 1443.84,
+        "reportSha256": "35365784054ef68b79ef39a6462fd7fb615164f8dbc128806c68c581bbb62dd2",
+        "samples": [
+          {
+            "ms": 4249.63,
+            "peakRssMiB": 1471.7
+          },
+          {
+            "ms": 4267.89,
+            "peakRssMiB": 1443.84
+          },
+          {
+            "ms": 4290.04,
+            "peakRssMiB": 1177.95
+          },
+          {
+            "ms": 4261.58,
+            "peakRssMiB": 1337.53
+          },
+          {
+            "ms": 4278.17,
+            "peakRssMiB": 1450.12
+          }
+        ]
+      },
+      "7.1.2": {
+        "medianMs": 4297.85,
+        "medianPeakRssMiB": 1440.88,
+        "reportSha256": "35365784054ef68b79ef39a6462fd7fb615164f8dbc128806c68c581bbb62dd2",
+        "samples": [
+          {
+            "ms": 4333.53,
+            "peakRssMiB": 1178.69
+          },
+          {
+            "ms": 4312.58,
+            "peakRssMiB": 1449.66
+          },
+          {
+            "ms": 4297.85,
+            "peakRssMiB": 1340.92
+          },
+          {
+            "ms": 4261.73,
+            "peakRssMiB": 1448.84
+          },
+          {
+            "ms": 4228.12,
+            "peakRssMiB": 1440.88
+          }
+        ]
+      },
+      "reportsIdentical": true,
+      "timeChangePercent": 0.7,
+      "rssChangePercent": -0.21
+    }
+  ],
+  "totalOfMediansMs": {
+    "7.1.0-beta": 13854.08,
+    "7.1.2": 13998.25
+  },
+  "totalTimeChangePercent": 1.04
+}

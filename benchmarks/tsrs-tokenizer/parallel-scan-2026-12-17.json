@@ -1,8 +1,6 @@
 {
   "environment": {
     "node": "v25.9.0",
-    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
-    "cpu": "Apple M1",
     "tsrsScanner": "7.1.0-beta.tsrs9",
     "rustCoreCommit": "50de374"
   },

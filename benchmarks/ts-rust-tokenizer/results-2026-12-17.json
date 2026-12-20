@@ -5,13 +5,9 @@
   "oxcParser": "0.163.0",
   "tsRustCommit": "91f3d021c4f1f102cebee704ac285e85ae0c8ff5",
   "rustc": "1.100.1 (20ddd0171 2026-11-25)",
-  "macos": "26.5.2",
   "runs": 5,
   "environment": {
-    "node": "v25.9.0",
-    "platform": "darwin",
-    "arch": "arm64",
-    "cpu": "Apple M1"
+    "node": "v25.9.0"
   },
   "results": [
     {

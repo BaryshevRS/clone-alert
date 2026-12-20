@@ -11,10 +11,6 @@ on:
     paths:
       - '.github/workflows/native-pack.yml'
       - '.github/workflows/release-please.yml'
-      - 'benchmarks/oxc-tokenizer/bridge.c'
-      - 'benchmarks/oxc-tokenizer/token_buffer.rs'
-      - 'benchmarks/rust-core/**'
-      - 'benchmarks/tsrs-tokenizer/**'
       - 'native/**'
       - 'scripts/pack-native.mjs'
       - 'scripts/smoke-native.cjs'
@@ -59,10 +55,10 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal
           cargo +1.100.1 build --release --locked --features combined-addon \
-            --manifest-path benchmarks/tsrs-tokenizer/Cargo.toml --target-dir native/target
+            --manifest-path native/Cargo.toml --target-dir native/target
           mkdir -p release-packages/tarballs
           cargo +1.100.1 metadata --locked --format-version 1 --features combined-addon \
-            --manifest-path benchmarks/tsrs-tokenizer/Cargo.toml > release-packages/cargo-metadata.json
+            --manifest-path native/Cargo.toml > release-packages/cargo-metadata.json
           npm exec --yes --package=node-gyp@13.2.0 -- node-gyp rebuild --directory native
           node -e 'const addon = require("./native/build/Release/clone_alert.node"); console.log(Object.keys(addon))'
           pnpm install --frozen-lockfile
@@ -73,22 +69,27 @@ jobs:
           npm pack ./release-packages/main --ignore-scripts --pack-destination release-packages/tarballs
       - name: Test packaged binary on Node 24
         run: |
-          mkdir -p release-packages/smoke-24
-          npm install --prefix release-packages/smoke-24 --ignore-scripts --no-audit --no-package-lock --legacy-peer-deps \
+          smoke_root=$(node -p 'require("node:fs").mkdtempSync(require("node:path").join(require("node:os").tmpdir(), "clone-alert-smoke-")).replaceAll("\\", "/")')
+          echo "CLONE_ALERT_SMOKE_ROOT=$smoke_root" >> "$GITHUB_ENV"
+          mkdir -p "$smoke_root/native"
+          npm install --prefix "$smoke_root/native" --ignore-scripts --no-audit --no-package-lock \
             release-packages/tarballs/*.tgz
-          node scripts/smoke-native.cjs release-packages/smoke-24
+          node scripts/smoke-native.cjs "$smoke_root/native"
       - uses: actions/setup-node@v7
         with:
           node-version: 22.13.0
           architecture: ${{ matrix.arch }}
       - name: Test the same packaged binary and fallback on Node 22.13
         run: |
-          node scripts/smoke-native.cjs release-packages/smoke-24
-          mkdir -p release-packages/smoke-fallback
-          version="$(node -p "require('./package.json').version")"
-          npm install --prefix release-packages/smoke-fallback --ignore-scripts --omit=optional \
-            --no-audit --no-package-lock --legacy-peer-deps "release-packages/tarballs/clone-alert-$version.tgz"
-          node scripts/smoke-native.cjs release-packages/smoke-fallback --fallback
+          node scripts/smoke-native.cjs "$CLONE_ALERT_SMOKE_ROOT/native"
+          fallback_root="$CLONE_ALERT_SMOKE_ROOT/fallback"
+          mkdir -p "$fallback_root/consumer"
+          typescript_version=$(node -p 'require("./package.json").devDependencies.typescript')
+          npm install --prefix "$fallback_root" --ignore-scripts --no-audit --no-package-lock "typescript@$typescript_version"
+          version=$(node -p 'require("./package.json").version')
+          npm install --prefix "$fallback_root/consumer" --ignore-scripts --omit=optional \
+            --no-audit --no-package-lock "release-packages/tarballs/clone-alert-$version.tgz"
+          node scripts/smoke-native.cjs "$fallback_root/consumer" --fallback "$CLONE_ALERT_SMOKE_ROOT/native"
       - uses: actions/upload-artifact@v4
         with:
           name: npm-${{ matrix.target }}

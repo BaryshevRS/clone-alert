@@ -20,6 +20,7 @@ version = "0.1.0"
 dependencies = [
  "tsrs_ast",
  "tsrs_core",
+ "tsrs_parser",
  "tsrs_scanner",
 ]
 
@@ -315,6 +316,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7e5e387ec8be41a8b64d00c6f46847e654311868a64b3760258d220c11615f78"
 dependencies = [
  "rustc-hash",
+]
+
+[[package]]
+name = "tsrs_parser"
+version = "7.1.0-beta.tsrs9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3dac6fd7a98ada7c49b66e2e273df500ebab217949b3a43e0b8563b533242950"
+dependencies = [
+ "bitflags",
+ "rustc-hash",
+ "tsrs_ast",
+ "tsrs_core",
+ "tsrs_diagnostics",
+ "tsrs_scanner",
 ]
 
 [[package]]

@@ -1,6 +1,9 @@
+export type NativeScan = (source: string, dialect: number) => Uint32Array;
+
 interface NativeBinding {
-    scan(source: string, dialect: number): Uint32Array;
+    scan: NativeScan;
     analyze(ids: Int32Array, minimum: number): Uint32Array;
+    extractAngularInlineTemplates?(filePath: string, source: string): { code: string; offset: number }[] | undefined;
 }
 
 function loadNativeBinding(): NativeBinding | undefined {

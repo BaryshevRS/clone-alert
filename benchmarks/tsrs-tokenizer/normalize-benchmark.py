@@ -127,8 +127,6 @@ def main():
         ]
     data = {
         "environment": reference["environment"] | {
-            "cpu": subprocess.check_output([node, "-p", 'require("node:os").cpus()[0].model'], text=True).strip(),
-            "os": platform.platform(),
             "node": subprocess.check_output([node, "--version"], text=True).strip(),
             "tsrsScanner": "7.1.0-beta.tsrs9",
         },

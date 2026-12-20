@@ -1,12 +1,128 @@
 # Clone-alert performance measurements
 
+## TypeScript 7.1.2 fallback versus tsrs and the Rust match engine
+
+Both variants ran the same Clone Alert build (`f32713f`) with Node 25.9.0.
+The fallback uses TypeScript 7.1.2 and the JavaScript match engine.
+The native variant uses the tsrs scanner and Rust match engine. Both ran with
+one worker, a 50-token minimum, all JavaScript and TypeScript extensions,
+external HTML, and Angular inline templates. Each corpus and variant had one
+warm-up and five fresh-process samples in alternating order. Time is median
+wall time for the full CLI run. Peak RSS is the median of process peaks.
+Positive percentages mean more time or memory than the fallback.
+
+| Corpus | TypeScript 7.1.2 fallback | tsrs + Rust | Time change | Peak RSS change |
+| --- | ---: | ---: | ---: | ---: |
+| Nest | 0.431 s | 0.272 s | -36.95% | -16.92% |
+| Angular Components | 1.762 s | 1.002 s | -43.10% | -3.79% |
+| Playwright | 1.707 s | 1.011 s | -40.80% | -1.84% |
+| Next.js | 5.636 s | 3.766 s | -33.19% | -7.74% |
+| Nx | 4.296 s | 2.568 s | -40.22% | +22.12% |
+| **Sum of medians** | **13.832 s** | **8.618 s** | **-37.69%** | |
+
+All five reports matched byte for byte, including the TypeScript reports from
+the beta comparison below. The local Next.js and Nx corpora have no Git
+metadata. [Raw samples and report hashes](typescript-7.1.2-vs-tsrs-rust-2026-12-20.json)
+
+## TypeScript 7.1.2 versus 7.1.0-beta
+
+Both variants ran the same Clone Alert build (`bdfd034`) with Node 25.9.0.
+Only TypeScript changed. The Rust addon was disabled and the CLI used one worker,
+a 50-token minimum, all JavaScript and TypeScript extensions,
+external HTML, and Angular inline templates. Each corpus and version had one
+warm-up and five fresh-process samples in alternating order. Time is median
+wall time for the full CLI run. Peak RSS is the median of process peaks.
+Positive percentages mean more time or memory than the beta.
+
+| Corpus | TypeScript 7.1.0-beta | TypeScript 7.1.2 | Time change | Peak RSS change |
+| --- | ---: | ---: | ---: | ---: |
+| Nest | 0.430 s | 0.430 s | -0.14% | -0.20% |
+| Angular Components | 1.785 s | 1.868 s | +4.61% | -1.45% |
+| Playwright | 1.744 s | 1.737 s | -0.37% | -0.51% |
+| Next.js | 5.627 s | 5.666 s | +0.69% | -0.13% |
+| Nx | 4.268 s | 4.298 s | +0.70% | -0.21% |
+| **Sum of medians** | **13.854 s** | **13.998 s** | **+1.04%** | |
+
+All five reports matched byte for byte.
+[Raw samples, corpus revisions, and report hashes](typescript-7.1.2-vs-beta-2026-12-20.json)
+
+## CLI scan workers on all JavaScript and TypeScript extensions
+
+Compared `--workers 1` and `--workers 2` with the same Rust addon.
+Each corpus used one warm-up and three fresh-process samples per variant in
+alternating order. Scans included `.html` and Angular inline templates and
+used the same 50-token minimum as the optional TypeScript benchmark. All
+reports matched byte for byte. [Timing, peak memory, and report hashes](worker-pool-2026-12-20.json)
+
+## Stage breakdown with the native addon
+
+Profiled the installed `3539dcc` build with Node 25.9.0. Each
+case used one warm-up and three fresh-process samples. Timing starts after
+module loading. The 50-token runs scan the same extensions as the optional
+TypeScript benchmark with Angular inline templates enabled. Stage percentages
+divide median stage times by median elapsed time. All five report hashes
+match the optional TypeScript benchmark.
+
+Converting scan spans to JavaScript tokens and storing them accounted for
+29–44% of elapsed time. The native scanner itself accounted for 4–10%.
+Native matching accounted for 54% of the Angular Components Type II run
+with both ignore flags and a 500-token minimum.
+
+An experimental report change merged overlapping line ranges per file.
+Report hashes stayed identical. Full elapsed time decreased 1.8% on Next.js
+and increased 0.4% on Nx over three measured runs per variant after one
+warm-up. [Raw stage and report timings](native-stage-breakdown-2026-12-19.json)
+
+## Optional TypeScript fallback
+
+Compared two isolated npm installs using the same Rust addon. The baseline
+loads TypeScript at startup and the new version has no TypeScript installed.
+Each sample starts a fresh Node process. The comparison uses 21 runs for
+`--help` and five runs for each corpus, alternating order after one warm-up per
+version. Full scans use a 50-token minimum, include `.html`, and enable Angular
+inline templates. [Raw timing, peak RSS, and report hashes](optional-typescript-2026-12-19.json)
+
+## Native Angular inline template extraction
+
+The comparison uses the same tsrs scanner and Rust match engine for both runs.
+Only inline template extraction changes between `typescript/sync` and
+`tsrs_parser`. The five corpora use a 50-token minimum with
+`--angular-inline-templates` enabled and `.html` included. Angular Components
+also runs with both Type II flags and a 500-token minimum. A five-token fixture
+checks a template that needs the fallback because the surrounding file has a
+syntax error. [Extraction counts and report hashes](angular-tsrs-parser-2026-12-19.json)
+
+## Source position parity
+
+Compared the CLI before and after replacing the line-offset map, using the
+same tsrs scanner and Rust match engine on both runs. The 50-token AI reports
+include `.html` and use `--angular-inline-templates`. A separate five-token
+report checks inline templates, escaped Unicode, and external HTML.
+[Report hashes and counts](source-position-parity-2026-12-19.json)
+
+## tsrs parity across JavaScript and TypeScript extensions
+
+Compared TypeScript 7.1.0-beta and tsrs with the same Rust match engine on
+Nest, Angular Components, Playwright, Next.js, and Nx. The file set includes
+`.ts` (including `.d.ts`), `.tsx`, `.jsx`, `.js`, `.mts`, `.cts`, `.mjs`, and
+`.cjs`. The comparison checks token text and coordinates, then compares full
+AI reports byte for byte. Exact runs use a 50-token minimum. With both Type II
+flags enabled, the minimum is 500 for Nest, Angular Components, and Playwright,
+and 2,000 for Next.js. The Nx Type II runs matched at the token level. The
+full report run was stopped during matching, even at a 10,000-token minimum.
+[Per-corpus counts and report hashes](tsrs-tokenizer/all-extensions-2026-12-19.json)
+
+The five corpora contained no `CPD-OFF` markers in the selected files.
+Separate fixtures checked `CPD-OFF` / `CPD-ON` in each extension, including
+Unicode coordinates, template interpolation, and suppression through EOF.
+
 ## Type II clone detection with tsrs normalization
 
 The tsrs adapter applies `--ignore-identifiers` and `--ignore-literals` from
 the native scanner's token classes. With PMD tokenization enabled, structural
 template atoms keep their original images and text atoms are normalized.
 With PMD tokenization disabled, a template with substitutions stays one token.
-Files containing `CPD-OFF` continue through the existing fallback.
+At the time of this measurement, files containing `CPD-OFF` used the fallback.
 
 The benchmark runs the stock CLI, TypeScript scanning with the Rust match
 engine, and tsrs scanning with the same Rust engine. Each run uses both
@@ -47,7 +163,7 @@ python3 benchmarks/tsrs-tokenizer/normalize-benchmark.py
 ## Rust match engine with identifier and literal normalization
 
 Both variants used the TypeScript 7.1 beta scanner with `--ignore-identifiers`
-and `--ignore-literals`. Only the match engine changed. On Apple M1, each
+and `--ignore-literals`. Only the match engine changed. Each
 variant ran once as a warm-up and three times in fresh Node processes in
 alternating order. Full CLI time includes writing the XML report. Match engine
 time includes the native call and JavaScript match construction. Peak RSS is
@@ -90,8 +206,8 @@ reports also matched the unmodified match engine in the stock CLI. No files
 needed the fallback. The separate JSX-only runs saved 77.5–77.9% on tokenization and
 0.6–3.9% on the full CLI. The TSX-only runs saved 58.5–64.4% on tokenization
 and 12.5–18.0% on the full CLI. The five original TypeScript corpora also
-matched all 24,708,524 tokens. Measured on Apple M1, macOS 26.5.2 arm64,
-Node 25.9.0, tsrs 7.1.0-beta.tsrs9, and the Rust engine from `50de374`.
+matched all 24,708,524 tokens. The benchmark used Node 25.9.0, tsrs
+7.1.0-beta.tsrs9, and the Rust engine from `50de374`.
 [Raw samples, corpus commits, and report hashes](tsrs-tokenizer/jsx-tsx-2026-12-17.json)
 
 With the same addons in `bench/` as described below, run the comparison
@@ -134,9 +250,8 @@ Two workers had the lowest median time on four corpora. Four workers had
 the lowest median time on Next.js and the highest median peak memory on
 every corpus. On Next.js, the four-worker median saved 37 ms over two
 workers and used 12.6 MiB more peak memory, with overlapping time samples.
-All 90 report hashes matched their corpus references. Measured on Apple M1,
-macOS 26.5.2 arm64, Node 25.9.0, tsrs 7.1.0-beta.tsrs9, and the Rust engine
-from `50de374`. [Raw samples and report hashes](tsrs-tokenizer/parallel-scan-2026-12-17.json)
+All 90 report hashes matched their corpus references. The benchmark used Node
+25.9.0, tsrs 7.1.0-beta.tsrs9, and the Rust engine from `50de374`. [Raw samples and report hashes](tsrs-tokenizer/parallel-scan-2026-12-17.json)
 
 With the same tsrs and Rust engine addons built in `bench/` as described below,
 run the benchmark from the repository root.
@@ -199,7 +314,7 @@ config and gitignore filtering.
 | Nx | 2,537.28 | 2,538.97 | +0.1% | +3.2% |
 
 Percentages measure how much longer Oxc took relative to tsrs in the same run.
-The benchmark used Apple M1, macOS 26.5.2 arm64, Node 25.9.0, Rust 1.100.1,
+The benchmark used Node 25.9.0, Rust 1.100.1,
 Oxc 0.163.0, tsrs 7.1.0-beta.tsrs9, and the engine from `50de374`.
 All five report hashes matched between variants and against the prior
 reference reports. [Raw samples and report hashes](oxc-tokenizer/oxc-vs-tsrs-rust-core-2026-12-17.json)
@@ -229,7 +344,7 @@ minimum, writes an `ai` report, and disables config and gitignore filtering.
 | Next.js | 2,585.47 | 2,284.06 | 1,883.64 | −11.7% | −27.1% | −17.5% |
 | Nx | 4,164.77 | 3,564.24 | 2,643.05 | −14.4% | −36.5% | −25.8% |
 
-Measured on Apple M1, macOS 26.5.2 arm64, Node 25.9.0, and Rust 1.100.1.
+The benchmark used Node 25.9.0 and Rust 1.100.1.
 The standard scanner was TypeScript 7.1.0-beta. The native scanner was
 `tsrs_scanner` 7.1.0-beta.tsrs9, and the Rust engine came from `50de374`.
 All report hashes matched across variants and against the prior reference
@@ -263,7 +378,7 @@ and CPD token construction. [Scanner source](https://github.com/oxc-project/tsrs
 
 Times are milliseconds. These are medians from five fresh processes per
 tokenizer after one warm-up, with the order rotated each round. The run used
-Apple M1, macOS 26.5.2 arm64, Node 25.9.0, Rust 1.100.1, TypeScript
+Node 25.9.0, Rust 1.100.1, TypeScript
 7.1.0-beta, and Oxc 0.163.0. All runs used the standard match engine at
 `a3da26d`, a 50-token minimum, and `ai` reports for `.ts` files, with gitignore
 filtering and config loading disabled.
@@ -278,11 +393,11 @@ addon from the repository root.
 
 ```sh
 pnpm run build
-cargo build --release --locked --manifest-path benchmarks/tsrs-tokenizer/Cargo.toml \
+cargo build --release --locked --manifest-path native/Cargo.toml \
   --target-dir bench/tsrs-tokenizer-build
 node_include="$(node -p 'require("node:path").resolve(process.execPath, "../../include/node")')"
 clang -Wall -Wextra -Werror -bundle -undefined dynamic_lookup -I "$node_include" \
-  benchmarks/oxc-tokenizer/bridge.c \
+  native/scan_bridge.c \
   bench/tsrs-tokenizer-build/release/libclone_alert_tsrs_scanner.a \
   -o bench/tsrs-tokenizer-build/tsrs-tokenizer.node
 node benchmarks/oxc-tokenizer/parity.cjs --tsrs \
@@ -315,8 +430,7 @@ experiment. The benchmark covers default CPD tokenization for `.ts` files.
 | Next.js | 783.91 | 428.78 | 367.54 | 3,141.86 | 2,774.94 | 2,795.39 |
 | Nx | 1,406.03 | 779.64 | 809.46 | 4,814.17 | 3,997.39 | 4,189.46 |
 
-Times are milliseconds, measured on Apple M1, macOS 26.5.2 arm64, Node 25.9.0,
-and Rust 1.100.1. The TypeScript baseline was 7.1.0-beta. Oxc was 0.163.0.
+Times are milliseconds. The benchmark used Node 25.9.0 and Rust 1.100.1. The TypeScript baseline was 7.1.0-beta. Oxc was 0.163.0.
 Each tokenizer ran once as a warm-up and five times in fresh processes, with the
 order rotated each round. The CLI used the standard match engine at `a3da26d`,
 a 50-token minimum, and the `ai` report format. Gitignore and config loading
@@ -339,7 +453,7 @@ cargo build --release --locked --manifest-path benchmarks/ts-rust-tokenizer/Carg
   --target-dir bench/ts-rust-tokenizer-build
 node_include="$(node -p 'require("node:path").resolve(process.execPath, "../../include/node")')"
 clang -Wall -Wextra -Werror -bundle -undefined dynamic_lookup -I "$node_include" \
-  benchmarks/oxc-tokenizer/bridge.c \
+  native/scan_bridge.c \
   bench/ts-rust-tokenizer-build/release/libclone_alert_ts_rust_scanner.a \
   -o bench/ts-rust-tokenizer-build/ts-rust-tokenizer.node
 node benchmarks/oxc-tokenizer/parity.cjs --ts-rust \
@@ -379,7 +493,7 @@ The measurements use medians of five alternating runs in fresh processes
 after one warm-up per tokenizer. Tokenization includes the native call, offset
 conversion, CPD token construction, and any fallback. Both CLIs used the
 standard match engine at `50de374`, a 50-token minimum, and gitignore filtering
-disabled. Apple M1, macOS 26.5.2 arm64, Node 25.9.0, Rust 1.100.1, and
+disabled. The benchmark used Node 25.9.0, Rust 1.100.1, and
 TypeScript 7.1.0-beta. [Raw samples, token counts, and report hashes](oxc-tokenizer/results-2026-12-17.json)
 
 On macOS, with Rust, Cargo, Clang, and the headers from the installed Node.js,
@@ -391,7 +505,7 @@ cargo build --release --locked --manifest-path benchmarks/oxc-tokenizer/Cargo.to
   --target-dir bench/oxc-tokenizer-build
 node_include="$(node -p 'require("node:path").resolve(process.execPath, "../../include/node")')"
 clang -Wall -Wextra -Werror -bundle -undefined dynamic_lookup -I "$node_include" \
-  benchmarks/oxc-tokenizer/bridge.c \
+  native/scan_bridge.c \
   bench/oxc-tokenizer-build/release/libclone_alert_oxc_tokenizer.a \
   -o bench/oxc-tokenizer-build/oxc-tokenizer.node
 node benchmarks/oxc-tokenizer/parity.cjs \
@@ -409,7 +523,7 @@ the token ID column to Rust by reference through Node-API. Rust hashes token
 windows, groups marks, collects matches, and sorts the results. The bridge
 returns the match lengths and token indices to the existing JavaScript reporter.
 
-Measured on 2026-12-17 on Apple M1, macOS 26.5.2 arm64, Node 25.9.0, and
+Measured on 2026-12-17 with Node 25.9.0 and
 Rust 1.100.1 (`opt-level=3`). The TypeScript baseline was `00353b4` with
 TypeScript 7.1.0-beta. [Raw samples and hashes](rust-core/results-2026-12-17.json)
 
@@ -438,10 +552,10 @@ Node.js binary.
 pnpm run build
 mkdir -p bench/rust-core-build
 rustc --edition=2024 --crate-type staticlib -C opt-level=3 -C panic=abort \
-  benchmarks/rust-core/core.rs -o bench/rust-core-build/libclone_alert_rust.a
+  native/core.rs -o bench/rust-core-build/libclone_alert_rust.a
 node_include="$(node -p 'require("node:path").resolve(process.execPath, "../../include/node")')"
 clang -Wall -Wextra -Werror -bundle -undefined dynamic_lookup -I "$node_include" \
-  benchmarks/rust-core/bridge.c bench/rust-core-build/libclone_alert_rust.a \
+  native/match_bridge.c bench/rust-core-build/libclone_alert_rust.a \
   -o bench/rust-core-build/rust-core.node
 node scripts/benchmark-ts-versions.mjs dist/cli.js benchmarks/rust-core/cli.cjs \
   bench/repos/nest bench/repos/angular-components bench/repos/playwright \
@@ -455,7 +569,7 @@ node --expose-gc benchmarks/rust-core/kernel.cjs \
 
 The optimized CLI sorts hashes and token indices together in three radix passes, reuses the current line when mapping token offsets, and skips path conversion on POSIX. Both builds used TypeScript 7.1.0-beta. The baseline was `19ec84d`.
 
-Measured on Apple M1, macOS 26.5.2 arm64, Node 25.9.0. [Benchmark script](../scripts/benchmark-ts-versions.mjs)
+Used Node 25.9.0. [Benchmark script](../scripts/benchmark-ts-versions.mjs)
 
 The table gives median elapsed time for the full CLI process, including startup and writing the `ai` report. Each build ran once as a warm-up and five times per corpus in alternating order, with `.ts` files and a 50-token minimum.
 
@@ -471,7 +585,7 @@ Report SHA-256 matched across builds and with the November references on all fiv
 
 ## Stage breakdown on TypeScript 7.1 beta
 
-Measured on 2026-12-17 at `19ec84d`, Apple M1, macOS 26.5.2 arm64, Node 25.9.0. Each corpus ran once as a warm-up and five times in fresh Node processes. The timer starts at CLI `main()` after module loading. All runs used `--extensions ts --minimum-tokens 50 --format ai --no-gitignore --no-config --no-fail-on-violation`, with output redirected to a file. SHA-256 matched the November TypeScript 7.1 reports for all five corpora.
+Measured on 2026-12-17 at `19ec84d` with Node 25.9.0. Each corpus ran once as a warm-up and five times in fresh Node processes. The timer starts at CLI `main()` after module loading. All runs used `--extensions ts --minimum-tokens 50 --format ai --no-gitignore --no-config --no-fail-on-violation`, with output redirected to a file. SHA-256 matched the November TypeScript 7.1 reports for all five corpora.
 
 | Corpus | Files | Tokenization | Store tokens | Match engine | Full scan and report | Match-engine share |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -506,7 +620,7 @@ Each of these Playwright comparisons produced byte-identical reports.
 
 ### TypeScript 6.0.3 → 7.1.0-beta
 
-Five timed runs per version, alternating execution order after one warm-up per version. Apple M1, macOS arm64, Node 25.9.0. Each scan used `.ts` files, a 50-token minimum, and the `ai` report format. Report SHA-256 hashes matched for each corpus.
+Five timed runs per version, alternating execution order after one warm-up per version. The benchmark used Node 25.9.0. Each scan used `.ts` files, a 50-token minimum, and the `ai` report format. Report SHA-256 hashes matched for each corpus.
 
 | Corpus | TS 6.0.3 median | TS 7.1.0-beta median | Speedup |
 | --- | ---: | ---: | ---: |

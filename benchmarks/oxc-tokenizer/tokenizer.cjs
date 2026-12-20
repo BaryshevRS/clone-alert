@@ -1,5 +1,5 @@
 const ts = require('typescript/ast');
-const { projectNativeSpans, tsrsDialect } = require('../../dist/native-tokens.js');
+const { projectNativeSpans, scanWithTsrs } = require('../../dist/native-tokens.js');
 const { tokenizeTypeScript } = require('../../dist/tokenizers.js');
 
 const noRegexpAfter = new Set([
@@ -47,16 +47,14 @@ function tokenize(scan, engine, file, source, options = {}, scriptKind, onParse,
 
     const tsrs = engine === 'tsrs';
     const { ignoreIdentifiers, ignoreLiterals, pmdTypescriptCompatibility } = options;
-    const dialect = tsrs ? tsrsDialect(file, options) : /\.d\.ts$/i.test(file) ? 2 : 0;
-    if (
-        dialect === undefined ||
-        (!tsrs && (!/\.ts$/i.test(file) || ignoreIdentifiers || ignoreLiterals || pmdTypescriptCompatibility === false)) ||
-        source.includes('CPD-OFF')
-    ) {
+    if (!tsrs && (!/\.ts$/i.test(file) || ignoreIdentifiers || ignoreLiterals ||
+        pmdTypescriptCompatibility === false || source.includes('CPD-OFF'))) {
         return fallback('unsupported');
     }
 
-    const spans = preparedSpans ?? scan(source, dialect);
+    const spans = preparedSpans ?? (tsrs
+        ? scanWithTsrs(scan, file, source, options, scriptKind)
+        : scan(source, /\.d\.ts$/i.test(file) ? 2 : 0));
     const [fatal, diagnostics] = spans;
     if (fatal || diagnostics) return fallback(fatal ? 'fatal' : 'diagnostics', diagnostics);
 

@@ -1,0 +1,135 @@
+{
+  "node": "v25.9.0",
+  "scanners": [
+    "typescript@7.1.0-beta",
+    "tsrs_scanner@7.1.0-beta.tsrs9"
+  ],
+  "matchEngine": "Rust for both scanners",
+  "extensions": [
+    "ts",
+    "tsx",
+    "jsx",
+    "js",
+    "mts",
+    "cts",
+    "mjs",
+    "cjs"
+  ],
+  "reportFormat": "ai",
+  "cliOptions": [
+    "--no-gitignore",
+    "--no-config",
+    "--no-fail-on-violation"
+  ],
+  "typeIIOptions": [
+    "--ignore-identifiers",
+    "--ignore-literals"
+  ],
+  "results": [
+    {
+      "corpus": "bench/repos/nest",
+      "files": 1724,
+      "filesWithCpdOff": 0,
+      "exact": {
+        "minimumTokens": 50,
+        "identicalTokens": 626501,
+        "fallbackFiles": 0,
+        "clones": 1307,
+        "reportSha256BothScanners": "e97888959b799167af1c599c59a3a58f5ea7104a4cb66d698d69074e2f33842d"
+      },
+      "typeII": {
+        "minimumTokens": 500,
+        "identicalTokens": 626501,
+        "fallbackFiles": 0,
+        "clones": 100,
+        "reportSha256BothScanners": "06462464d305e1bf4ac960ae9202b753637a0e5919aa4fd760bccec1a2847042"
+      }
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "files": 2410,
+      "filesWithCpdOff": 0,
+      "exact": {
+        "minimumTokens": 50,
+        "identicalTokens": 2420496,
+        "fallbackFiles": 0,
+        "clones": 7455,
+        "reportSha256BothScanners": "e823631476b2ecd0a73d6f2c21f42bd83516d01f5e605acba52b6c56b7ba8fb5"
+      },
+      "typeII": {
+        "minimumTokens": 500,
+        "identicalTokens": 2420496,
+        "fallbackFiles": 0,
+        "clones": 2798,
+        "reportSha256BothScanners": "7f62398c84cea2c25cad4be250a8d8eb073bd4093753bc26000a508ebcf15bc6"
+      }
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "files": 1633,
+      "filesWithCpdOff": 0,
+      "exact": {
+        "minimumTokens": 50,
+        "identicalTokens": 4555207,
+        "fallbackFiles": 0,
+        "clones": 23792,
+        "reportSha256BothScanners": "378e0b0e217a1eb17f7c1d9404aec9d2e50aad19daef955341e0c5f853527b70"
+      },
+      "typeII": {
+        "minimumTokens": 500,
+        "identicalTokens": 4555207,
+        "fallbackFiles": 0,
+        "clones": 1959,
+        "reportSha256BothScanners": "17228e3fe3c6b7eb9bf6c9ca179c07c40e2373adc0a3567b39a7c33d5bba80ec"
+      }
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "files": 21473,
+      "filesWithCpdOff": 0,
+      "exact": {
+        "minimumTokens": 50,
+        "identicalTokens": 13011606,
+        "fallbackFiles": 0,
+        "clones": 54940,
+        "reportSha256BothScanners": "5d80808e697868e17d1fade473ff66eea653385d98480db12b48728a80d71132"
+      },
+      "typeII": {
+        "minimumTokens": 2000,
+        "identicalTokens": 13011606,
+        "fallbackFiles": 0,
+        "clones": 1930,
+        "reportSha256BothScanners": "b817dcad7ab9db6352d4e49a48207ab675659d8b86b247d9b285ee37bea61ec3"
+      }
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "files": 5062,
+      "filesWithCpdOff": 0,
+      "exact": {
+        "minimumTokens": 50,
+        "identicalTokens": 13863082,
+        "fallbackFiles": 0,
+        "clones": 102060,
+        "reportSha256BothScanners": "5ea81895626649efc647728d8365d8bca33a221a13a3cc8438c85e73a4640d08"
+      },
+      "typeII": {
+        "identicalTokens": 13863082,
+        "fallbackFiles": 0,
+        "reportStatus": "stopped during matching at minimums of 2000 and 10000 tokens"
+      }
+    }
+  ],
+  "directivesFixture": {
+    "exact": {
+      "identicalFiles": 9,
+      "identicalTokens": 310,
+      "fallbackFiles": 0
+    },
+    "typeII": {
+      "identicalFiles": 9,
+      "identicalTokens": 310,
+      "fallbackFiles": 0
+    }
+  }
+}

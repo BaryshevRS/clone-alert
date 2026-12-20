@@ -10,7 +10,8 @@ import * as path from 'node:path';
 import { extractAngularInlineTemplates, tokenizeAngularHtml } from './angular';
 import { CpdCore, type Mark, type Match, type RawToken } from './core';
 import { tokenizeSvelte } from './svelte';
-import { scriptKindFor, type TokenizeOptions, tokenizeTypeScript } from './tokenizers';
+import { isScriptExtension, scriptKindFor, type TokenizeOptions, tokenizeTypeScript } from './tokenizers';
+import { tokenizeTreeSitter, treeSitterLanguage } from './tree-sitter';
 import { tokenizeVue } from './vue';
 
 export { Mark, Match, TokenEntry } from './core';
@@ -30,7 +31,6 @@ export interface MatchLocation {
 }
 
 const TS_EXT = new Set(['.ts', '.mts', '.cts']);
-const JSX_EXT = new Set(['.tsx', '.jsx', '.js', '.mjs', '.cjs']);
 const HTML_EXT = new Set(['.html', '.htm']);
 
 /** High-level copy-paste detector: add sources, then {@link run} to get matches. */
@@ -57,7 +57,7 @@ export class Cpd {
         this.addSource(filePath, fs.readFileSync(filePath, 'utf-8'));
     }
 
-    public addSource(filePath: string, source: string) {
+    public addSource(filePath: string, source: string, preparedSpans?: Uint32Array) {
         this.sources.set(filePath, source);
         const ext = path.extname(filePath).toLowerCase();
         const tok: TokenizeOptions = {
@@ -69,7 +69,7 @@ export class Cpd {
         };
 
         if (TS_EXT.has(ext)) {
-            const script = tokenizeTypeScript(filePath, source, tok, scriptKindFor(ext));
+            const script = tokenizeTypeScript(filePath, source, tok, scriptKindFor(ext), preparedSpans);
             const all: RawToken[] = [...script];
 
             if (this.opts.angularInlineTemplates && source.includes('@Component')) {
@@ -85,8 +85,8 @@ export class Cpd {
             return;
         }
 
-        if (JSX_EXT.has(ext)) {
-            this.core.addFile(filePath, tokenizeTypeScript(filePath, source, tok, scriptKindFor(ext)));
+        if (isScriptExtension(ext)) {
+            this.core.addFile(filePath, tokenizeTypeScript(filePath, source, tok, scriptKindFor(ext), preparedSpans));
             return;
         }
 
@@ -106,7 +106,8 @@ export class Cpd {
             return;
         }
 
-        // Unknown extension: ignore.
+        const language = treeSitterLanguage(ext);
+        if (language) this.core.addFile(filePath, tokenizeTreeSitter(language, source, tok));
     }
 
     public run(): Match[] {

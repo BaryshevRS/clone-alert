@@ -94,7 +94,7 @@ function compare(corpus) {
 
 try {
     const results = corpora.map(compare);
-    const environment = { node: process.version, platform: process.platform, arch: process.arch, cpu: os.cpus()[0].model };
+    const environment = { node: process.version };
     const data = extensionOption ? { environment, extensions, results } : { environment, results };
     process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
 } finally {

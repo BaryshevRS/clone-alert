@@ -7,19 +7,21 @@
  * @packageDocumentation
  */
 import type * as TsAst from 'typescript/ast' with { 'resolution-mode': 'import' };
+import type { API as InlineTemplateApi } from 'typescript/sync' with { 'resolution-mode': 'import' };
 import { type RawToken, S } from './core';
+import { nativeBinding } from './native-binding';
+import { createLineMap } from './source-positions';
 import { DEFAULTS, moduleResolveDirs, optional, remap, type TokenizeOptions } from './tokenizers';
+import { loadTypeScript } from './typescript-fallback';
 
-const ts: typeof TsAst = require('typescript/ast');
-const { API } = require('typescript/sync') as typeof import('typescript/sync', { with: {
-    'resolution-mode': 'import',
-}});
-
-let inlineTemplateApi: InstanceType<typeof API> | undefined;
+let inlineTemplateApi: InlineTemplateApi | undefined;
 let inlineTemplateApiIdleTimer: NodeJS.Timeout | undefined;
 
-function getInlineTemplateApi(): InstanceType<typeof API> {
-    if (!inlineTemplateApi) inlineTemplateApi = new API();
+function getInlineTemplateApi(): InlineTemplateApi {
+    if (!inlineTemplateApi) {
+        const { API } = loadTypeScript('typescript/sync');
+        inlineTemplateApi = new API();
+    }
     if (inlineTemplateApiIdleTimer) clearTimeout(inlineTemplateApiIdleTimer);
     inlineTemplateApiIdleTimer = setTimeout(() => {
         inlineTemplateApi?.close();
@@ -253,6 +255,21 @@ export function extractAngularInlineTemplates(
     filePath: string,
     source: string
 ): { code: string; line: number; col: number }[] {
+    const extract = nativeBinding?.extractAngularInlineTemplates;
+    // UTF-8 conversion would replace an unpaired UTF-16 surrogate in the source.
+    if (typeof extract === 'function' && !/[\uD800-\uDFFF]/u.test(source)) {
+        const templates = extract(filePath, source);
+        if (templates !== undefined) {
+            if (templates.length === 0) return [];
+            const lineMap = createLineMap(source);
+            return templates.map(({ code, offset }) => {
+                const { line, character } = lineMap.getLineAndCharacterOfPosition(offset);
+                return { code, line: line + 1, col: character + 1 };
+            });
+        }
+    }
+
+    const ts = loadTypeScript('typescript/ast');
     const api = getInlineTemplateApi();
     const retained = api.createSourceFile(filePath, source, { scriptKind: ts.ScriptKind.TS });
     const sf = retained.sourceFile;

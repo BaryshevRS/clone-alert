@@ -1,0 +1,131 @@
+{
+  "node": "v25.9.0",
+  "tsrsVersion": "7.1.0-beta.tsrs9",
+  "baseline": "typescript/sync",
+  "candidate": "tsrs_parser with TypeScript fallback",
+  "scannerForBoth": "tsrs",
+  "matchEngineForBoth": "Rust",
+  "format": "ai",
+  "extensions": [
+    "ts",
+    "tsx",
+    "jsx",
+    "js",
+    "mts",
+    "cts",
+    "mjs",
+    "cjs",
+    "html"
+  ],
+  "cliOptions": [
+    "--angular-inline-templates",
+    "--no-gitignore",
+    "--no-config",
+    "--no-fail-on-violation"
+  ],
+  "typeIIOptions": [
+    "--ignore-identifiers",
+    "--ignore-literals"
+  ],
+  "extraction": [
+    {
+      "corpus": "bench/repos/nest",
+      "candidates": 0,
+      "templates": 0,
+      "nativeFiles": 0,
+      "fallbackFiles": 0,
+      "fallbacksWithTemplates": 0
+    },
+    {
+      "corpus": "bench/repos/angular-components",
+      "candidates": 922,
+      "templates": 1061,
+      "nativeFiles": 922,
+      "fallbackFiles": 0,
+      "fallbacksWithTemplates": 0
+    },
+    {
+      "corpus": "bench/repos/playwright",
+      "candidates": 0,
+      "templates": 0,
+      "nativeFiles": 0,
+      "fallbackFiles": 0,
+      "fallbacksWithTemplates": 0
+    },
+    {
+      "corpus": "bench/repos/nextjs",
+      "candidates": 0,
+      "templates": 0,
+      "nativeFiles": 0,
+      "fallbackFiles": 0,
+      "fallbacksWithTemplates": 0
+    },
+    {
+      "corpus": "bench/repos/nx",
+      "candidates": 63,
+      "templates": 31,
+      "nativeFiles": 63,
+      "fallbackFiles": 0,
+      "fallbacksWithTemplates": 0
+    },
+    {
+      "corpus": "bench/angular-tsrs-parity/fixture",
+      "candidates": 3,
+      "templates": 3,
+      "nativeFiles": 2,
+      "fallbackFiles": 1,
+      "fallbacksWithTemplates": 1
+    }
+  ],
+  "reports": [
+    {
+      "corpus": "nest",
+      "typeII": false,
+      "minimumTokens": 50,
+      "clones": 1307,
+      "reportSha256BothExtractors": "8af6cefa0a54460fe5a8c1eee851259eaf4f2dce8c163a70fa46c6f780a48ee8"
+    },
+    {
+      "corpus": "angular-components",
+      "typeII": false,
+      "minimumTokens": 50,
+      "clones": 7576,
+      "reportSha256BothExtractors": "8493847ab7745d36d21daf553ad50408eaa5c2d1ae4a949e68807625260792e1"
+    },
+    {
+      "corpus": "playwright",
+      "typeII": false,
+      "minimumTokens": 50,
+      "clones": 23795,
+      "reportSha256BothExtractors": "db48c57c8248870ee565068c510274b08e67506fb9ca48462f7bd706e314dc12"
+    },
+    {
+      "corpus": "nextjs",
+      "typeII": false,
+      "minimumTokens": 50,
+      "clones": 54940,
+      "reportSha256BothExtractors": "5d80808e697868e17d1fade473ff66eea653385d98480db12b48728a80d71132"
+    },
+    {
+      "corpus": "nx",
+      "typeII": false,
+      "minimumTokens": 50,
+      "clones": 102062,
+      "reportSha256BothExtractors": "35365784054ef68b79ef39a6462fd7fb615164f8dbc128806c68c581bbb62dd2"
+    },
+    {
+      "corpus": "fixture",
+      "typeII": false,
+      "minimumTokens": 5,
+      "clones": 6,
+      "reportSha256BothExtractors": "02c8d286dc7d17e93b5455ac99fc7abd996b37289523e846c1f9e7c615c2273c"
+    },
+    {
+      "corpus": "angular-components",
+      "typeII": true,
+      "minimumTokens": 500,
+      "clones": 2799,
+      "reportSha256BothExtractors": "137b4e730e34c5365d15321577013a6fa0225e5aa1c1bb29f74f7af4bc29c3e2"
+    }
+  ]
+}

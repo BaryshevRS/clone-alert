@@ -94,10 +94,9 @@ jobs:
           if ! npm view "clone-alert@$version" version --silent | grep -Fxq "$version"; then
             npm publish "release-packages/tarballs/clone-alert-$version.tgz" --tag next --access public
           fi
-          mkdir -p release-packages/registry-smoke
-          npm install --prefix release-packages/registry-smoke --ignore-scripts --no-audit --no-package-lock \
-            --legacy-peer-deps "clone-alert@$version"
-          node scripts/smoke-native.cjs release-packages/registry-smoke
+          smoke_dir=$(mktemp -d "$RUNNER_TEMP/clone-alert-registry.XXXXXX")
+          npm install --prefix "$smoke_dir" --ignore-scripts --no-audit --no-package-lock "clone-alert@$version"
+          node scripts/smoke-native.cjs "$smoke_dir"
           npm dist-tag add "clone-alert@$version" latest
       - name: Move major tag for the Marketplace Action
         run: |

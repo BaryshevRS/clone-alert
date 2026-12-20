@@ -1,19 +1,31 @@
-import type * as TsAst from 'typescript/ast' with { 'resolution-mode': 'import' };
 import { type RawToken, TS_ID, TS_LIT } from './core';
-import type { TokenizeOptions } from './tokenizers';
+import type { NativeScan } from './native-binding';
+import { computeLineStarts } from './source-positions';
+import type { ScriptKind, TokenizeOptions } from './tokenizers';
 
-const ts: typeof TsAst = require('typescript/ast');
+export function isTypeScriptFile(file: string, scriptKind: ScriptKind): boolean {
+    if (/\.(?:ts|tsx|mts|cts)$/i.test(file)) return true;
+    if (/\.(?:js|jsx|mjs|cjs)$/i.test(file)) return false;
+    return scriptKind === 'ts' || scriptKind === 'tsx';
+}
 
-export function tsrsDialect(file: string, options: TokenizeOptions): number | undefined {
-    if (!/\.(?:ts|tsx|jsx)$/i.test(file)) return;
-    const dialect = /\.tsx$/i.test(file) ? 1 : /\.jsx$/i.test(file) ? 3 : /\.d\.ts$/i.test(file) ? 2 : 0;
-    return options.pmdTypescriptCompatibility === false ? dialect | 4 : dialect;
+export function scanWithTsrs(
+    scan: NativeScan,
+    file: string,
+    source: string,
+    options: TokenizeOptions,
+    scriptKind: ScriptKind
+): Uint32Array {
+    const jsx = scriptKind === 'tsx' || scriptKind === 'jsx';
+    const dialect = jsx ? 1 : /\.d\.ts$/i.test(file) ? 2 : 0;
+    const pmd = options.pmdTypescriptCompatibility !== false && isTypeScriptFile(file, scriptKind);
+    return scan(source, pmd ? dialect : dialect | 4);
 }
 
 type EmitToken = (start: number, end: number, image?: string) => void;
 
 function tokenEmitter(source: string, tokens: RawToken[]): EmitToken {
-    const starts = ts.computeLineStarts(source);
+    const starts = computeLineStarts(source);
     let line = 0;
 
     return (start, end, override) => {

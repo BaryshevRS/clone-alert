@@ -1,27 +1,22 @@
 # clone-alert
 
-> Fast **copy‑paste detector** for **TypeScript**, **JavaScript**, **JSX/TSX**, **Vue**, **Svelte** and **Angular** — a **PMD CPD‑compatible** duplicate‑code finder you can drop into any project or CI pipeline.
+> Find copy-paste code in your monorepo and block new duplicates in CI.
 
  [![Stop slop](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/stopslop/main/stopslop-badge.json)](https://github.com/BaryshevRS/stopslop) [![clone-alert](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/clone-alert/main/clone-alert-badge.json)](#duplication-badge) [![npm version](https://img.shields.io/npm/v/clone-alert.svg)](https://www.npmjs.com/package/clone-alert) [![CI](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml/badge.svg)](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml)
 
-**clone-alert** finds duplicated and copy‑pasted code across your codebase by comparing **token streams** — the same proven approach as [PMD CPD](https://pmd.github.io/) (Copy‑Paste Detector), but built natively for the JavaScript/TypeScript ecosystem and your frontend templates. Catch code clones, enforce **DRY**, reduce technical debt, and fail your build when duplication creeps in.
+**clone-alert** finds repeated code in JavaScript, TypeScript, React, Vue, Svelte, and Angular templates. Add optional grammars for 16 more languages, including Python, Go, Rust, Java, and YAML.
 
 ```sh
-npx clone-alert --minimum-tokens 50 --files src
+npx clone-alert --files src
 ```
-
----
 
 ## Why clone-alert?
 
-- 🎯 **PMD CPD‑compatible** — a faithful port of PMD's match algorithm and JavaScript/TypeScript tokenizers, validated against PMD's own golden fixtures.
-- ⚡ **Fast on large monorepos** — in our [benchmarks against PMD CPD](#benchmarks), clone-alert finished scans **1.5–31.8× faster** and used **38–67% less peak memory** on five TypeScript codebases, including Next.js and nx.
-- 🧩 **Frontend templates, natively** — tokenizes **Vue** `<template>`, **Svelte** markup, and **Angular** templates, not just `<script>` blocks. Detects template‑to‑script duplication too.
-- 🧪 **Zero‑config CLI** — sensible defaults, recursive directory scan, `node_modules`/`.git`/`dist` skipped automatically.
-- 📦 **Tiny footprint** — a single runtime dependency (`typescript`). Framework parsers are **optional peer dependencies**, loaded only when needed.
-- 🛠 **CI‑ready** — `text`, `json`, PMD‑style `xml` / `csv`, and **SARIF** (GitHub Code Scanning) reports; fails the build on duplication by default (exit code `4`), like PMD CPD.
-- 📉 **Baseline for adoption** — accept the clones an existing project already has and fail CI only on **new** ones. Fingerprints are content‑based, so the baseline survives code moving around.
-- 🔇 **Inline suppression** — ignore known duplication with `CPD-OFF` / `CPD-ON` comment markers.
+- **Spend less time scanning.** Full scans took **37.7% less time** with the native engine than with the TypeScript 7.1.2 fallback across five repositories. [See the results](#benchmarks).
+- **Catch renamed copies.** Use `--ignore-identifiers` and `--ignore-literals` to find duplicated logic even when variable names or values have changed.
+- **Scan code and templates together.** Find repeated code in JSX/TSX, Vue and Svelte components, and Angular HTML or inline templates.
+- **Block new duplicates in CI.** Record existing duplicates in a [baseline](#baseline-adopting-an-existing-project) and fail the build when new ones appear.
+- **Send results where you work.** Use [SARIF for GitHub Code Scanning](#github-code-scanning-sarif), PMD-style XML for existing pipelines, or [compact reports for coding agents](#ai-friendly-reports).
 
 ## Supported languages & frameworks
 
@@ -33,6 +28,22 @@ npx clone-alert --minimum-tokens 50 --files src
 | Vue | `.vue` | `<script>`, `<script setup>` and `<template>` markup |
 | Svelte | `.svelte` | `<script>` and markup (**requires Svelte 5+**) |
 | Angular | `.html`, `.htm`, inline templates | External and `@Component` inline templates |
+| Python | `.py` | Optional Tree-sitter grammar |
+| Go | `.go` | Optional Tree-sitter grammar |
+| Rust | `.rs` | Optional Tree-sitter grammar |
+| PHP | `.php` | Optional Tree-sitter grammar |
+| YAML | `.yaml`, `.yml` | Optional Tree-sitter grammar |
+| Java | `.java` | Optional Tree-sitter grammar |
+| C# | `.cs` | Optional Tree-sitter grammar |
+| C | `.c`, `.h` | Optional Tree-sitter grammar |
+| C++ | `.cc`, `.cpp`, `.cxx`, `.c++`, `.hh`, `.hpp`, `.hxx`, `.h++` | Optional Tree-sitter grammar |
+| Kotlin | `.kt`, `.kts` | Optional Tree-sitter grammar |
+| Swift | `.swift` | Optional Tree-sitter grammar |
+| Ruby | `.rb`, `.rbw`, `.gemspec` | Optional Tree-sitter grammar |
+| Lua | `.lua` | Optional Tree-sitter grammar |
+| Bash | `.sh`, `.bash`, `.bats` | Optional Tree-sitter grammar |
+| SQL | `.sql` | Optional Tree-sitter grammar |
+| Elixir | `.ex`, `.exs` | Optional Tree-sitter grammar |
 
 ## Installation
 
@@ -54,7 +65,23 @@ npx clone-alert --minimum-tokens 50 --files src
 
 Requires **Node.js 22.13+**.
 
-The npm package automatically installs a prebuilt native addon on Windows and macOS (x64 and ARM64) and on glibc Linux (x64 and ARM64). It uses tsrs to scan TypeScript, JSX, and TSX and Rust to find duplicates. If the addon is unavailable, the built-in implementation runs automatically. Set `CLONE_ALERT_DISABLE_NATIVE=1` to select the built-in implementation explicitly.
+Prebuilt native binaries are available for Windows, macOS, and glibc Linux on x64 and ARM64. If your platform needs the fallback, install `typescript@7.1.2` alongside clone-alert.
+
+### Optional Tree-sitter languages
+
+Install the shared Tree-sitter binding and the grammars you want. Choose the
+extensions from the table for a scan or add them to `extensions` in the config.
+Grammar packages follow the pattern `@ast-grep/lang-<name>` (for example,
+`@ast-grep/lang-csharp` for C# and `@ast-grep/lang-cpp` for C++).
+
+```sh
+npm install -D @ast-grep/napi @ast-grep/lang-yaml @ast-grep/lang-java
+npx clone-alert --extensions yaml,yml,java --files .
+```
+
+Tree-sitter tokens match other tokens from the same language. Scans
+support `CPD-OFF` / `CPD-ON`, `--ignore-identifiers`, and `--ignore-literals`.
+The CLI loads grammars only for languages found among the selected files.
 
 ## Quick start
 
@@ -167,6 +194,7 @@ clone-alert [options] [<path>...]
 | `--extensions <ext[,ext...]>` | Extensions to include during recursive scans. |
 | `--exclude <glob[,glob...]>` | Exclude files or directories (glob). Can be repeated. Prunes the walk, not a post-filter — excluded directories are never read. |
 | `--non-recursive` | Scan only the top level of each directory. |
+| `--workers <1\|2>` | Use up to two scan workers. Default: `2`. Set `1` for sequential scans. |
 | `--gitignore` / `--no-gitignore` | Skip files ignored by `.gitignore` (nested files and the repo-root file honored). On by default. |
 | `--skip-duplicate-files` | Skip files with the same name and byte length (PMD parity). |
 | `--skip-lexical-errors` | Skip files that fail to tokenize instead of aborting the whole run. |
@@ -243,17 +271,7 @@ clone-alert --no-config          # ignore the config entirely
 
 ## PMD CPD compatibility
 
-clone-alert targets PMD CPD‑style duplicate detection for the JavaScript/TypeScript ecosystem: `.js`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.jsx`, plus the frontend templates typical of TS projects. Verified compatibility currently covers:
-
-- PMD JavaScript/TypeScript CPD tokenizer fixtures (vendored, so tests need no PMD checkout).
-- The token‑based duplicate search, including `--ignore-identifiers`, `--ignore-literals`, and `CPD-OFF` / `CPD-ON` suppression markers.
-- JSX/TSX tokenization and clone detection for React‑style components.
-- Real npm layouts: `src/**/*.ts`, `src/**/*.tsx`, monorepo `packages/**`, and excluding generated files via `--exclude`.
-- `text`, `json`, and `xml` reports: occurrence order, token counts, line ranges, and paths.
-
-PMD compatibility mode is on by default: JS operators absent from PMD's ES5 JavaCC grammar are split into the same token stream (e.g. `=>` → `=` and `>`, `...` → `.` `.` `.`), and regexp literals collapse to a single token, just like PMD.
-
-> **Note:** `--ignore-identifiers` in clone-alert really does normalize JS identifiers. In PMD's `ecmascript` lexer the same flag barely changes the token stream, so for a strict PMD‑JS comparison, leave it off.
+clone-alert uses PMD-style duplicate detection and supports PMD-style XML reports. The JavaScript and TypeScript compatibility tests use PMD's own fixtures. Compatibility mode is enabled by default.
 
 ## Frontend templates
 
@@ -424,40 +442,22 @@ const matches = cpd.run();
 console.log(cpd.report(matches));
 ```
 
-## How it works
-
-1. Each file is tokenized into a flat stream of lexical tokens (TypeScript scanner for code; framework compilers for Vue/Svelte/Angular markup).
-2. Tokens are interned into a compact struct‑of‑arrays store backed by typed arrays.
-3. A Karp–Rabin rolling hash plus a stable radix sort group candidate windows, and a PMD‑style collector reports the longest non‑overlapping matches.
-
-Framework template tokens live in a separate namespace from script tokens, so markup never cross‑matches code by accident — while shared‑language expressions still do.
-
 ## Benchmarks
 
-The clone-alert column uses fresh runs on an Apple M1 with macOS and Node 25.9.0. It shows the median of three runs after one warm-up. The PMD CPD column reuses the published baseline, including JVM startup. Both sets of runs use the same repository corpora, scan `.ts` files with `--minimum-tokens 50`, and write XML reports. See the [raw timings and benchmark command](benchmarks/pmd-cpd-2026-11-18.json).
+The native engine (tsrs + Rust) cut total scan time from **13.83 s to 8.62 s** versus the TypeScript 7.1.2 fallback. All five duplicate reports were identical.
 
-| Repository | clone-alert | PMD CPD | Speed‑up | Peak RAM (clone vs PMD) | Original agreement with PMD¹ |
-| --- | --- | --- | --- | --- | --- |
-| `nestjs/nest` | **0.485 s** | 15.4 s | **31.8×** | 178 MB vs 526 MB | 100% |
-| `angular/components` | **1.836 s** | 41.9 s | **22.8×** | 391 MB vs 632 MB | 95%² |
-| `microsoft/playwright` | **3.703 s** | 58.7 s | **15.9×** | 532 MB vs 1600 MB | 99.98% |
-| `vercel/next.js` | **16.374 s** | 73.6 s | **4.5×** | 862 MB vs 1700 MB | 99.2% |
-| `nrwl/nx` | **53.804 s** | 83.2 s | **1.5×** | 1472 MB vs 3200 MB | 99.9% |
+| Repository | TypeScript fallback | Native engine | Less time | Peak memory change |
+| --- | ---: | ---: | ---: | ---: |
+| Nest | 0.43 s | 0.27 s | 37.0% | -16.9% |
+| Angular Components | 1.76 s | 1.00 s | 43.1% | -3.8% |
+| Playwright | 1.71 s | 1.01 s | 40.8% | -1.8% |
+| Next.js | 5.64 s | 3.77 s | 33.2% | -7.7% |
+| Nx | 4.30 s | 2.57 s | 40.2% | +22.1% |
+| **Total** | **13.83 s** | **8.62 s** | **37.7%** | |
 
-<sub>¹ Jaccard overlap of duplicate file pairs in the original benchmark. ² `angular/components` ships ~20 near‑identical table demos sharing the same 398‑token block. clone-alert and PMD cut that clone's boundary **identically** (398, 391, 390, 210… tokens, token‑for‑token); they only disagree on *which* of the interchangeable demo files get grouped into the same `<duplication>` — a symmetric clustering tie‑break, not missed or mis‑sized duplication. On this small sample (~2 000 file pairs) that grouping noise is the whole 5%.</sub>
+In a separate benchmark on the same repositories, two native scan workers cut total scan time by **10.8%** compared with one.
 
-### Same tokens as PMD — verified, not approximated
-
-The clone-alert TypeScript tokenizer is **identical to PMD's**, byte for byte. It is checked in CI against **PMD's own original tokenizer conformance fixtures** (vendored verbatim from the PMD repository): every token's image, line, and column must match PMD's golden output, element for element. clone-alert passes the full suite.
-
-It earns that parity without reimplementing PMD's grammar: clone-alert lexes with the **real TypeScript compiler `Scanner`** — the same lexer `tsc` uses. PMD lexes TypeScript with a hand-maintained JavaCC grammar that trails the language. So clone-alert is **1:1 with PMD where PMD can lex, and still correct on modern syntax PMD's grammar can't** (`satisfies`, `using`, decorators, template‑literal types, newer operators).
-
-### Where the numbers differ from PMD, and why
-
-Because the tokens are identical and the match engine is a faithful port of PMD's `MatchCollector`, the residual differences are **never missed or invented duplication** — they live entirely in how identical matches are *bucketed*:
-
-- **Grouping.** The same set of pairwise matches is occasionally packed into a different number of `<duplication>` groups (e.g. 30 vs 31 occurrences). Same clones, different bucketing; it nudges raw counts by ~2%.
-- **Anchor jitter.** In hyper‑repetitive monorepo code (nx), a block repeated dozens of times can be anchored one line apart by each tool. Line‑exact that looks like a gap; by *which files share duplication* it's **99.9%**, and the divergence is **symmetric** (each tool has equally many "own" matches) — so it's reporting noise, not a detection error in either direction.
+[Benchmark details and raw results](benchmarks/README.md) · [Earlier PMD CPD comparison](benchmarks/pmd-cpd-2026-11-18.json)
 
 ## Comparison
 
@@ -490,15 +490,15 @@ npm run compare:pmd -- /path/to/project --minimum-tokens 50
 
 ### Is clone-alert a PMD CPD alternative for JavaScript and TypeScript?
 
-Yes. clone-alert is a **drop-in PMD CPD alternative** built for the JS/TS ecosystem. Its tokenizer tests use PMD's own fixtures. The [benchmarks](#benchmarks) compare scan time, peak memory, and agreement with PMD CPD on five codebases.
+Yes. clone-alert supports PMD-style duplicate detection and XML reports for JavaScript and TypeScript. Its compatibility tests use PMD's own fixtures.
 
 ### Do I need Java or the JVM to run it?
 
-No. PMD CPD is a Java tool and needs a JVM; clone-alert is a single npm package with one runtime dependency (`typescript`) and runs on **Node.js 22.13+**. Install it with `npm install --save-dev clone-alert` or run it once with `npx clone-alert`.
+No. clone-alert runs on **Node.js 22.13+**. Install it with `npm install --save-dev clone-alert` or run it once with `npx clone-alert`.
 
 ### How do I detect duplicate code in a TypeScript monorepo?
 
-Point it at your packages and exclude generated code: `clone-alert --format json --files src,packages --exclude '**/generated/**'`. clone-alert scans recursively, honors `.gitignore`, and uses a struct-of-arrays token core that stays fast on large monorepos like Next.js and nx.
+Point it at your packages and exclude generated code: `clone-alert --format json --files src,packages --exclude '**/generated/**'`. clone-alert scans recursively and honors `.gitignore`.
 
 ### How do I fail a CI build when duplicate code is found?
 
@@ -511,10 +511,6 @@ Yes — use a [baseline](#baseline-adopting-an-existing-project). Run `--update-
 ### Does it give an LLM- or AI-agent-friendly report?
 
 Yes — `--format ai` prints a compact, token-frugal listing (one `fileA:start-end ~ fileB:start-end` line per clone, no duplicated source) that you can hand to Claude Code, Cursor, Codex, or any LLM pipeline. See [AI-friendly reports](#ai-friendly-reports).
-
-## Keywords
-
-copy‑paste detector · duplicate code finder · code clone detection · CPD · PMD CPD alternative · jscpd alternative · TypeScript duplicate code · JavaScript duplicate code · JSX/TSX clones · Vue / Svelte / Angular duplication · DRY · static analysis · code quality · CI lint · duplicate code detector for Node.js · no‑JVM PMD CPD · monorepo copy‑paste detection · SARIF code scanning.
 
 ## License
 

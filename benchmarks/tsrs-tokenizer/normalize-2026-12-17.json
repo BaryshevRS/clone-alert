@@ -1,7 +1,5 @@
 {
   "environment": {
-    "cpu": "Apple M1",
-    "os": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
     "node": "v25.9.0",
     "typescript": "7.1.0-beta",
     "baseCommit": "4fc6c71",

@@ -4,9 +4,6 @@
   "typescript": "7.1.0-beta",
   "rustc": "1.100.1 (20ddd0171 2026-11-25)",
   "node": "v25.9.0",
-  "platform": "darwin",
-  "arch": "arm64",
-  "cpu": "Apple M1",
   "runs": 5,
   "results": [
     {

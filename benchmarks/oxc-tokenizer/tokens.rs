@@ -1,3 +1,4 @@
+#[path = "../../native/token_buffer.rs"]
 mod token_buffer;
 
 use oxc_allocator::Allocator;

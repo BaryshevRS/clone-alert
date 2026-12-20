@@ -1,4 +1,4 @@
-#[path = "../oxc-tokenizer/token_buffer.rs"]
+#[path = "../../native/token_buffer.rs"]
 mod token_buffer;
 
 use goport_core::astdata::SyntaxKind;

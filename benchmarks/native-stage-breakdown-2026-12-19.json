@@ -1,0 +1,475 @@
+{
+  "packageCommit": "3539dcc",
+  "node": "v25.9.0",
+  "instrumented": true,
+  "flags": [
+    "--extensions",
+    "ts,tsx,jsx,js,mts,cts,mjs,cjs,html",
+    "--angular-inline-templates",
+    "--format",
+    "ai",
+    "--no-config",
+    "--no-gitignore",
+    "--no-fail-on-violation"
+  ],
+  "unit": "milliseconds",
+  "results": [
+    {
+      "corpus": "nest",
+      "minimumTokens": 50,
+      "typeII": false,
+      "cloneGroups": 1307,
+      "reportSha256": "8af6cefa0a54460fe5a8c1eee851259eaf4f2dce8c163a70fa46c6f780a48ee8",
+      "median": {
+        "total": 218.35,
+        "readAndFramework": 109.09,
+        "nativeScan": 17.15,
+        "tokenize": 57.67,
+        "store": 30.9,
+        "nativeMatch": 6.33,
+        "search": 8.05,
+        "nativeFiles": 1724,
+        "tokenized": 1724,
+        "report": 12.75
+      },
+      "samples": [
+        {
+          "total": 218.35,
+          "readAndFramework": 109.09,
+          "nativeScan": 17.88,
+          "tokenize": 57.88,
+          "store": 30.33,
+          "nativeMatch": 6.33,
+          "search": 8.05,
+          "nativeFiles": 1724,
+          "tokenized": 1724,
+          "report": 13.0
+        },
+        {
+          "total": 217.24,
+          "readAndFramework": 107.9,
+          "nativeScan": 16.87,
+          "tokenize": 57.67,
+          "store": 30.9,
+          "nativeMatch": 6.64,
+          "search": 8.19,
+          "nativeFiles": 1724,
+          "tokenized": 1724,
+          "report": 12.58
+        },
+        {
+          "total": 218.68,
+          "readAndFramework": 110.97,
+          "nativeScan": 17.15,
+          "tokenize": 56.06,
+          "store": 31.02,
+          "nativeMatch": 6.31,
+          "search": 7.88,
+          "nativeFiles": 1724,
+          "tokenized": 1724,
+          "report": 12.75
+        }
+      ]
+    },
+    {
+      "corpus": "angular-components",
+      "minimumTokens": 50,
+      "typeII": false,
+      "cloneGroups": 7576,
+      "reportSha256": "8493847ab7745d36d21daf553ad50408eaa5c2d1ae4a949e68807625260792e1",
+      "median": {
+        "total": 1000.01,
+        "readAndFramework": 570.92,
+        "nativeScan": 63.64,
+        "tokenize": 201.76,
+        "store": 148.1,
+        "nativeMatch": 30.66,
+        "search": 35.59,
+        "nativeFiles": 2410,
+        "tokenized": 2410,
+        "report": 39.75
+      },
+      "samples": [
+        {
+          "total": 997.89,
+          "readAndFramework": 570.92,
+          "nativeScan": 65.52,
+          "tokenize": 202.66,
+          "store": 148.1,
+          "nativeMatch": 31.48,
+          "search": 35.97,
+          "nativeFiles": 2410,
+          "tokenized": 2410,
+          "report": 40.23
+        },
+        {
+          "total": 1000.65,
+          "readAndFramework": 575.74,
+          "nativeScan": 62.49,
+          "tokenize": 201.67,
+          "store": 148.06,
+          "nativeMatch": 30.66,
+          "search": 35.44,
+          "nativeFiles": 2410,
+          "tokenized": 2410,
+          "report": 39.75
+        },
+        {
+          "total": 1000.01,
+          "readAndFramework": 570.61,
+          "nativeScan": 63.64,
+          "tokenize": 201.76,
+          "store": 152.96,
+          "nativeMatch": 30.33,
+          "search": 35.59,
+          "nativeFiles": 2410,
+          "tokenized": 2410,
+          "report": 39.1
+        }
+      ]
+    },
+    {
+      "corpus": "playwright",
+      "minimumTokens": 50,
+      "typeII": false,
+      "cloneGroups": 23795,
+      "reportSha256": "db48c57c8248870ee565068c510274b08e67506fb9ca48462f7bd706e314dc12",
+      "median": {
+        "total": 1009.38,
+        "readAndFramework": 212.93,
+        "nativeScan": 101.18,
+        "tokenize": 327.94,
+        "store": 221.47,
+        "nativeMatch": 114.83,
+        "search": 127.0,
+        "nativeFiles": 1633,
+        "tokenized": 1633,
+        "report": 118.91
+      },
+      "samples": [
+        {
+          "total": 1009.38,
+          "readAndFramework": 233.02,
+          "nativeScan": 101.18,
+          "tokenize": 316.14,
+          "store": 215.24,
+          "nativeMatch": 114.83,
+          "search": 127.0,
+          "nativeFiles": 1633,
+          "tokenized": 1633,
+          "report": 117.99
+        },
+        {
+          "total": 1016.02,
+          "readAndFramework": 212.93,
+          "nativeScan": 103.03,
+          "tokenize": 335.57,
+          "store": 221.47,
+          "nativeMatch": 114.9,
+          "search": 127.06,
+          "nativeFiles": 1633,
+          "tokenized": 1633,
+          "report": 118.99
+        },
+        {
+          "total": 1005.92,
+          "readAndFramework": 211.1,
+          "nativeScan": 100.66,
+          "tokenize": 327.94,
+          "store": 221.93,
+          "nativeMatch": 114.29,
+          "search": 126.04,
+          "nativeFiles": 1633,
+          "tokenized": 1633,
+          "report": 118.91
+        }
+      ]
+    },
+    {
+      "corpus": "nextjs",
+      "minimumTokens": 50,
+      "typeII": false,
+      "cloneGroups": 54940,
+      "reportSha256": "5d80808e697868e17d1fade473ff66eea653385d98480db12b48728a80d71132",
+      "median": {
+        "total": 3828.38,
+        "readAndFramework": 1181.42,
+        "nativeScan": 336.15,
+        "tokenize": 1025.94,
+        "store": 617.5,
+        "nativeMatch": 437.77,
+        "search": 510.26,
+        "nativeFiles": 21473,
+        "tokenized": 21473,
+        "report": 527.86
+      },
+      "samples": [
+        {
+          "total": 3873.84,
+          "readAndFramework": 1189.2,
+          "nativeScan": 343.68,
+          "tokenize": 1032.72,
+          "store": 620.02,
+          "nativeMatch": 437.77,
+          "search": 510.26,
+          "nativeFiles": 21473,
+          "tokenized": 21473,
+          "report": 521.63
+        },
+        {
+          "total": 3815.44,
+          "readAndFramework": 1181.42,
+          "nativeScan": 336.15,
+          "tokenize": 977.33,
+          "store": 617.39,
+          "nativeMatch": 439.12,
+          "search": 511.44,
+          "nativeFiles": 21473,
+          "tokenized": 21473,
+          "report": 527.86
+        },
+        {
+          "total": 3828.38,
+          "readAndFramework": 1139.53,
+          "nativeScan": 335.07,
+          "tokenize": 1025.94,
+          "store": 617.5,
+          "nativeMatch": 437.7,
+          "search": 501.73,
+          "nativeFiles": 21473,
+          "tokenized": 21473,
+          "report": 543.68
+        }
+      ]
+    },
+    {
+      "corpus": "nx",
+      "minimumTokens": 50,
+      "typeII": false,
+      "cloneGroups": 102062,
+      "reportSha256": "35365784054ef68b79ef39a6462fd7fb615164f8dbc128806c68c581bbb62dd2",
+      "median": {
+        "total": 2615.31,
+        "readAndFramework": 435.82,
+        "nativeScan": 116.95,
+        "tokenize": 665.44,
+        "store": 476.84,
+        "nativeMatch": 525.27,
+        "search": 613.74,
+        "nativeFiles": 5062,
+        "tokenized": 5062,
+        "report": 432.55
+      },
+      "samples": [
+        {
+          "total": 2615.31,
+          "readAndFramework": 437.4,
+          "nativeScan": 116.95,
+          "tokenize": 632.98,
+          "store": 473.78,
+          "nativeMatch": 523.07,
+          "search": 616.36,
+          "nativeFiles": 5062,
+          "tokenized": 5062,
+          "report": 454.78
+        },
+        {
+          "total": 2620.2,
+          "readAndFramework": 435.82,
+          "nativeScan": 116.85,
+          "tokenize": 665.44,
+          "store": 482.87,
+          "nativeMatch": 526.93,
+          "search": 612.04,
+          "nativeFiles": 5062,
+          "tokenized": 5062,
+          "report": 424.03
+        },
+        {
+          "total": 2615.23,
+          "readAndFramework": 414.03,
+          "nativeScan": 119.58,
+          "tokenize": 678.07,
+          "store": 476.84,
+          "nativeMatch": 525.27,
+          "search": 613.74,
+          "nativeFiles": 5062,
+          "tokenized": 5062,
+          "report": 432.55
+        }
+      ]
+    },
+    {
+      "corpus": "angular-components",
+      "minimumTokens": 500,
+      "typeII": true,
+      "cloneGroups": 2799,
+      "reportSha256": "137b4e730e34c5365d15321577013a6fa0225e5aa1c1bb29f74f7af4bc29c3e2",
+      "median": {
+        "total": 2339.58,
+        "readAndFramework": 567.27,
+        "nativeScan": 61.26,
+        "tokenize": 180.95,
+        "store": 84.29,
+        "nativeMatch": 1270.92,
+        "search": 1296.11,
+        "nativeFiles": 2410,
+        "tokenized": 2410,
+        "report": 208.6
+      },
+      "samples": [
+        {
+          "total": 2343.84,
+          "readAndFramework": 566.92,
+          "nativeScan": 61.23,
+          "tokenize": 180.95,
+          "store": 84.29,
+          "nativeMatch": 1270.92,
+          "search": 1296.11,
+          "nativeFiles": 2410,
+          "tokenized": 2410,
+          "report": 215.58
+        },
+        {
+          "total": 2332.86,
+          "readAndFramework": 568.29,
+          "nativeScan": 61.55,
+          "tokenize": 182.66,
+          "store": 79.14,
+          "nativeMatch": 1269.12,
+          "search": 1294.23,
+          "nativeFiles": 2410,
+          "tokenized": 2410,
+          "report": 208.54
+        },
+        {
+          "total": 2339.58,
+          "readAndFramework": 567.27,
+          "nativeScan": 61.26,
+          "tokenize": 179.69,
+          "store": 86.38,
+          "nativeMatch": 1272.39,
+          "search": 1297.63,
+          "nativeFiles": 2410,
+          "tokenized": 2410,
+          "report": 208.6
+        }
+      ]
+    }
+  ],
+  "measuredRunsPerCase": 3,
+  "warmupsPerCase": 1,
+  "timingStartsAfterModulesLoaded": true,
+  "nodeHeapLimitMiB": 1200,
+  "reportExperiment": {
+    "description": "Count covered lines by merging intervals per file. The original implementation inserts each covered line into a set.",
+    "measuredRunsPerVariant": 3,
+    "warmupsPerVariant": 1,
+    "results": [
+      {
+        "corpus": "nextjs",
+        "reportSha256BothVariants": "5d80808e697868e17d1fade473ff66eea653385d98480db12b48728a80d71132",
+        "original": {
+          "samples": [
+            {
+              "total": 3929.42,
+              "report": 540.94,
+              "stats": 242.68
+            },
+            {
+              "total": 3924.86,
+              "report": 570.81,
+              "stats": 230.8
+            },
+            {
+              "total": 3789.44,
+              "report": 542.44,
+              "stats": 231.78
+            }
+          ],
+          "median": {
+            "total": 3924.86,
+            "report": 542.44,
+            "stats": 231.78
+          }
+        },
+        "intervals": {
+          "samples": [
+            {
+              "total": 4018.87,
+              "report": 480.67,
+              "stats": 191.84
+            },
+            {
+              "total": 3763.21,
+              "report": 523.97,
+              "stats": 190.49
+            },
+            {
+              "total": 3852.77,
+              "report": 505.22,
+              "stats": 189.53
+            }
+          ],
+          "median": {
+            "total": 3852.77,
+            "report": 505.22,
+            "stats": 190.49
+          }
+        }
+      },
+      {
+        "corpus": "nx",
+        "reportSha256BothVariants": "35365784054ef68b79ef39a6462fd7fb615164f8dbc128806c68c581bbb62dd2",
+        "original": {
+          "samples": [
+            {
+              "total": 2629.59,
+              "report": 444.82,
+              "stats": 143.83
+            },
+            {
+              "total": 2633.36,
+              "report": 479.99,
+              "stats": 144.84
+            },
+            {
+              "total": 2662.48,
+              "report": 452.51,
+              "stats": 144.83
+            }
+          ],
+          "median": {
+            "total": 2633.36,
+            "report": 452.51,
+            "stats": 144.83
+          }
+        },
+        "intervals": {
+          "samples": [
+            {
+              "total": 2632.14,
+              "report": 452.85,
+              "stats": 167.2
+            },
+            {
+              "total": 2643.93,
+              "report": 471.03,
+              "stats": 167.99
+            },
+            {
+              "total": 2683.68,
+              "report": 463.55,
+              "stats": 167.67
+            }
+          ],
+          "median": {
+            "total": 2643.93,
+            "report": 463.55,
+            "stats": 167.67
+          }
+        }
+      }
+    ]
+  }
+}

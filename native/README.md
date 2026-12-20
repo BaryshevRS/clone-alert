@@ -8,10 +8,21 @@ matching addon without compiling it.
 The addon uses the tsrs `plain-ptrs` feature so it can share an address space
 with Node without reserving a fixed arena range.
 
+[`scanner.rs`](scanner.rs) tokenizes source text with tsrs, and
+[`core.rs`](core.rs) finds matching token sequences. [`Cargo.toml`](Cargo.toml)
+builds them into a single static library with the `combined-addon` feature.
+[`binding.gyp`](binding.gyp) links that library into the Node-API addon.
+
+[`angular.rs`](angular.rs) uses `tsrs_parser` to extract string literals from
+Angular `@Component` decorators. The addon returns the decoded text and UTF-16
+offset to the existing Angular template tokenizer. The CLI uses the TypeScript
+extractor when the addon is unavailable or the native parse has diagnostics.
+
 [Native npm packages](../.github/workflows/native-pack.yml) builds and tests
 tarballs on Windows x64 and ARM64, Mac x64 and ARM64, and glibc Linux x64 and
-ARM64. It checks Node 24, Node 22.13, installation without the optional addon,
-and report equality for exact and Type II matches.
+ARM64. It checks the addon without TypeScript on Node 24 and Node 22.13 and
+compares its exact and Type II reports with the TypeScript fallback in a separate
+install without the addon.
 
 [The release workflow](../.github/workflows/release-please.yml) builds at
 the Release Please tag. It publishes the native packages first and

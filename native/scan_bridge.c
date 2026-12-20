@@ -14,6 +14,7 @@ extern void clone_alert_free_tokens(TokenBuffer buffer);
 
 #ifdef CLONE_ALERT_COMBINED_ADDON
 extern napi_value clone_alert_register_analyze(napi_env env, napi_value exports);
+extern napi_value clone_alert_register_angular(napi_env env, napi_value exports);
 #endif
 
 static napi_value scan(napi_env env, napi_callback_info info) {
@@ -66,7 +67,8 @@ static napi_value init(napi_env env, napi_value exports) {
         return NULL;
     }
 #ifdef CLONE_ALERT_COMBINED_ADDON
-    return clone_alert_register_analyze(env, exports);
+    if (clone_alert_register_analyze(env, exports) == NULL) return NULL;
+    return clone_alert_register_angular(env, exports);
 #else
     return exports;
 #endif

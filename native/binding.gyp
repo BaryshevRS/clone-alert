@@ -3,8 +3,9 @@
     {
       "target_name": "clone_alert",
       "sources": [
-        "../benchmarks/oxc-tokenizer/bridge.c",
-        "../benchmarks/rust-core/bridge.c"
+        "angular_bridge.c",
+        "scan_bridge.c",
+        "match_bridge.c"
       ],
       "defines": ["NAPI_VERSION=8", "CLONE_ALERT_COMBINED_ADDON"],
       "conditions": [

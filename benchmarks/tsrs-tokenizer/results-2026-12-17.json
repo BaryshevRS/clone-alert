@@ -6,13 +6,9 @@
   "tsrsScanner": "7.1.0-beta.tsrs9",
   "tsrsCommit": "982472047384ee68363d543cdfdb4a3b9c407f95",
   "rustc": "1.100.1 (20ddd0171 2026-11-25)",
-  "macos": "26.5.2",
   "runs": 5,
   "environment": {
-    "node": "v25.9.0",
-    "platform": "darwin",
-    "arch": "arm64",
-    "cpu": "Apple M1"
+    "node": "v25.9.0"
   },
   "results": [
     {

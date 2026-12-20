@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
-import { cpus, platform, arch, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 
@@ -94,4 +94,4 @@ try {
 } finally {
     rmSync(temp, { recursive: true, force: true });
 }
-process.stdout.write(`${JSON.stringify({ node: process.version, platform: platform(), arch: arch(), cpu: cpus()[0]?.model, runs: options.runs, before: options.before, after: options.after, results }, null, 2)}\n`);
+process.stdout.write(`${JSON.stringify({ node: process.version, runs: options.runs, before: options.before, after: options.after, results }, null, 2)}\n`);

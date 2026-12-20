@@ -1,10 +1,6 @@
 {
   "environment": {
     "node": "v25.9.0",
-    "platform": "darwin",
-    "arch": "arm64",
-    "cpu": "Apple M1",
-    "osVersion": "26.5.2",
     "typescript": "7.1.0-beta",
     "tsrsScanner": "7.1.0-beta.tsrs9",
     "rust": "1.100.1",

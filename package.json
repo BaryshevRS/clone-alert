@@ -87,22 +87,91 @@
   "simple-git-hooks": {
     "commit-msg": "pnpm exec commitlint --edit \"$1\""
   },
-  "dependencies": {
-    "typescript": "7.1.0-beta"
-  },
   "peerDependencies": {
     "@angular/compiler": ">=17.0.0",
+    "@ast-grep/lang-bash": "^0.0.9",
+    "@ast-grep/lang-c": "^0.0.7",
+    "@ast-grep/lang-cpp": "^0.0.7",
+    "@ast-grep/lang-csharp": "^0.0.7",
+    "@ast-grep/lang-elixir": "^0.0.8",
+    "@ast-grep/lang-go": "^0.0.7",
+    "@ast-grep/lang-java": "^0.0.8",
+    "@ast-grep/lang-kotlin": "^0.0.8",
+    "@ast-grep/lang-lua": "^0.0.8",
+    "@ast-grep/lang-php": "^0.0.8",
+    "@ast-grep/lang-python": "^0.0.7",
+    "@ast-grep/lang-ruby": "^0.0.8",
+    "@ast-grep/lang-rust": "^0.0.8",
+    "@ast-grep/lang-sql": "^0.0.9",
+    "@ast-grep/lang-swift": "^0.0.9",
+    "@ast-grep/lang-yaml": "^0.0.7",
+    "@ast-grep/napi": "^0.51.4",
     "@vue/compiler-sfc": ">=3.0.0",
-    "svelte": ">=3.0.0"
+    "svelte": ">=3.0.0",
+    "typescript": "*"
   },
   "peerDependenciesMeta": {
     "@angular/compiler": {
+      "optional": true
+    },
+    "@ast-grep/lang-bash": {
+      "optional": true
+    },
+    "@ast-grep/lang-c": {
+      "optional": true
+    },
+    "@ast-grep/lang-cpp": {
+      "optional": true
+    },
+    "@ast-grep/lang-csharp": {
+      "optional": true
+    },
+    "@ast-grep/lang-elixir": {
+      "optional": true
+    },
+    "@ast-grep/lang-go": {
+      "optional": true
+    },
+    "@ast-grep/lang-java": {
+      "optional": true
+    },
+    "@ast-grep/lang-kotlin": {
+      "optional": true
+    },
+    "@ast-grep/lang-lua": {
+      "optional": true
+    },
+    "@ast-grep/lang-php": {
+      "optional": true
+    },
+    "@ast-grep/lang-python": {
+      "optional": true
+    },
+    "@ast-grep/lang-ruby": {
+      "optional": true
+    },
+    "@ast-grep/lang-rust": {
+      "optional": true
+    },
+    "@ast-grep/lang-sql": {
+      "optional": true
+    },
+    "@ast-grep/lang-swift": {
+      "optional": true
+    },
+    "@ast-grep/lang-yaml": {
+      "optional": true
+    },
+    "@ast-grep/napi": {
       "optional": true
     },
     "@vue/compiler-sfc": {
       "optional": true
     },
     "svelte": {
+      "optional": true
+    },
+    "typescript": {
       "optional": true
     }
   },
@@ -116,6 +185,7 @@
     "simple-git-hooks": "^2.13.1",
     "stopslop": "^1.0.0",
     "svelte": "^5.56.3",
+    "typescript": "7.1.2",
     "vitest": "^5.0.3"
   },
   "engines": {

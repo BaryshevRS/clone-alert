@@ -1,11 +1,13 @@
-#[path = "../oxc-tokenizer/token_buffer.rs"]
 mod token_buffer;
 
 #[cfg(feature = "combined-addon")]
-#[path = "../rust-core/core.rs"]
+mod angular;
+
+#[cfg(feature = "combined-addon")]
+#[path = "core.rs"]
 mod match_engine;
 
-use tsrs_ast::Kind;
+use tsrs_ast::{Kind, is_trivia};
 use tsrs_core::{LanguageVariant, alloc_str, arena::Region};
 use tsrs_scanner::Scanner;
 use token_buffer::{TokenBuffer, Utf16Offsets};
@@ -52,6 +54,53 @@ fn template_end(source: &[u8], start: usize) -> u32 {
     source.len() as u32
 }
 
+fn update_template_depth(depths: &mut Vec<u32>, token: Kind) {
+    use Kind::*;
+    match token {
+        TemplateHead => depths.push(0),
+        TemplateTail => {
+            depths.pop();
+        }
+        OpenBraceToken => {
+            if let Some(depth) = depths.last_mut() {
+                *depth += 1;
+            }
+        }
+        CloseBraceToken => {
+            if let Some(depth) = depths.last_mut() {
+                *depth -= 1;
+            }
+        }
+        _ => {}
+    }
+}
+
+fn update_suppression(comment: &str, suppressed: &mut bool) {
+    *suppressed = (*suppressed || comment.contains("CPD-OFF")) && !comment.contains("CPD-ON");
+}
+
+fn scan_template_comments(scanner: &mut Scanner, end: u32, suppressed: &mut bool) {
+    use Kind::*;
+    let mut depths = vec![0];
+    while scanner.token_end() < end && !depths.is_empty() {
+        let mut token = scanner.scan();
+        if token == EndOfFile || scanner.token_start() >= end || scanner.token_end() > end {
+            break;
+        }
+        if matches!(token, SingleLineCommentTrivia | MultiLineCommentTrivia) {
+            update_suppression(scanner.token_text(), suppressed);
+        } else {
+            if token == CloseBraceToken && depths.last() == Some(&0) {
+                token = scanner.re_scan_template_token(false);
+            }
+            update_template_depth(&mut depths, token);
+        }
+        if scanner.token_start() == scanner.token_end() {
+            break;
+        }
+    }
+}
+
 fn scan(source: &str, dialect: u32) -> Vec<u32> {
     use Kind::*;
     if source.len() > u32::MAX as usize {
@@ -65,6 +114,8 @@ fn scan(source: &str, dialect: u32) -> Vec<u32> {
     let offsets = Utf16Offsets::new(source);
     let mut scanner = Scanner::new();
     scanner.set_text(alloc_str(source));
+    let track_suppression = source.contains("CPD-OFF");
+    scanner.set_skip_trivia(!track_suppression);
     let language = dialect & 3;
     if matches!(language, 1 | 3) {
         scanner.set_language_variant(LanguageVariant::JSX);
@@ -73,12 +124,19 @@ fn scan(source: &str, dialect: u32) -> Vec<u32> {
     let pmd_typescript = language != 3 && dialect & 4 == 0;
     let mut template_depths = Vec::<u32>::new();
     let mut previous = None;
+    let mut suppressed = false;
     let mut spans = vec![0, 0];
 
     loop {
         let mut token = scanner.scan();
         if token == EndOfFile {
             return spans;
+        }
+        if track_suppression && is_trivia(token) {
+            if matches!(token, SingleLineCommentTrivia | MultiLineCommentTrivia) {
+                update_suppression(scanner.token_text(), &mut suppressed);
+            }
+            continue;
         }
         // The stock TypeScript AST scanner still treats this contextual keyword as an identifier.
         if token == ImmediateKeyword {
@@ -87,36 +145,46 @@ fn scan(source: &str, dialect: u32) -> Vec<u32> {
         if token == CloseBraceToken && template_depths.last() == Some(&0) {
             token = scanner.re_scan_template_token(false);
         }
+        let start = scanner.token_start();
+        let mut end = scanner.token_end();
+        // tsrs groups a misplaced shebang marker. The stock scanner emits '#' and then '!'.
+        if token == Unknown && source.get(start as usize..end as usize) == Some("#!") {
+            end = start + 1;
+            scanner.reset_token_state(end);
+        }
+        if start == end {
+            let Some(ch) = source.get(start as usize..).and_then(|tail| tail.chars().next()) else {
+                return vec![1, 0];
+            };
+            end += ch.len_utf8() as u32;
+            scanner.reset_token_state(end);
+        }
+        let token_suppressed = suppressed;
+        let whole_template = !pmd_typescript && token == TemplateHead;
+        if whole_template {
+            end = template_end(source.as_bytes(), start as usize);
+            if track_suppression
+                && source
+                    .get(scanner.token_end() as usize..end as usize)
+                    .is_some_and(|body| body.contains("CPD-"))
+            {
+                scan_template_comments(&mut scanner, end, &mut suppressed);
+            }
+            scanner.reset_token_state(end);
+        }
+        if token_suppressed {
+            if pmd_typescript {
+                update_template_depth(&mut template_depths, token);
+            }
+            continue;
+        }
         if pmd_typescript && token == SlashToken && can_start_regexp(previous) {
             token = scanner.re_scan_slash_token(false);
+            end = scanner.token_end();
         }
 
-        let start = scanner.token_start();
-        let whole_template = !pmd_typescript && token == TemplateHead;
-        let end = if whole_template {
-            let end = template_end(source.as_bytes(), start as usize);
-            scanner.reset_token_state(end);
-            end
-        } else {
-            scanner.token_end()
-        };
-        match token {
-            TemplateHead if !pmd_typescript => {}
-            TemplateHead => template_depths.push(0),
-            TemplateTail => {
-                template_depths.pop();
-            }
-            OpenBraceToken => {
-                if let Some(depth) = template_depths.last_mut() {
-                    *depth += 1;
-                }
-            }
-            CloseBraceToken => {
-                if let Some(depth) = template_depths.last_mut() {
-                    *depth -= 1;
-                }
-            }
-            _ => {}
+        if pmd_typescript {
+            update_template_depth(&mut template_depths, token);
         }
         if start >= end
             || !source.is_char_boundary(start as usize)
@@ -144,7 +212,7 @@ pub unsafe extern "C" fn clone_alert_scan_tokens(
     len: usize,
     dialect: u32,
 ) -> TokenBuffer {
-    // Node supplies this synchronous call with a live UTF-8 string.
+    // The bridge keeps the UTF-8 string alive for this synchronous call.
     let bytes = unsafe { std::slice::from_raw_parts(source, len) };
     std::str::from_utf8(bytes)
         .map_or_else(|_| vec![1, 0], |source| scan(source, dialect))

@@ -2,7 +2,7 @@
   "date": "2026-11-18",
   "cloneAlert": {
     "source": "Working tree based on 3092be5",
-    "environment": "Apple M1, macOS 26.5.2 arm64, Node 25.9.0",
+    "environment": "Node 25.9.0",
     "warmupRuns": 1,
     "timedRuns": 3,
     "summary": "Median wall time and median maximum resident set size from /usr/bin/time -l",

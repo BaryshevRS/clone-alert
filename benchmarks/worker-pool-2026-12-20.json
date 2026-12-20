@@ -1,0 +1,219 @@
+{
+  "node": "v25.9.0",
+  "warmups": 1,
+  "measuredRunsPerVariant": 3,
+  "cliFlags": [
+    "--extensions",
+    "ts,tsx,jsx,js,mts,cts,mjs,cjs,html",
+    "--angular-inline-templates",
+    "--minimum-tokens",
+    "50",
+    "--format",
+    "ai",
+    "--no-config",
+    "--no-gitignore",
+    "--no-fail-on-violation"
+  ],
+  "results": [
+    {
+      "corpus": "nest",
+      "reportSha256BothVariants": "8af6cefa0a54460fe5a8c1eee851259eaf4f2dce8c163a70fa46c6f780a48ee8",
+      "1": {
+        "samples": [
+          {
+            "ms": 289.37,
+            "peakRssMiB": 156.66
+          },
+          {
+            "ms": 282.47,
+            "peakRssMiB": 156.47
+          },
+          {
+            "ms": 287.15,
+            "peakRssMiB": 156.34
+          }
+        ],
+        "ms": 287.15,
+        "peakRssMiB": 156.47
+      },
+      "2": {
+        "samples": [
+          {
+            "ms": 267.85,
+            "peakRssMiB": 169.84
+          },
+          {
+            "ms": 264.72,
+            "peakRssMiB": 170.36
+          },
+          {
+            "ms": 266.92,
+            "peakRssMiB": 174.78
+          }
+        ],
+        "ms": 266.92,
+        "peakRssMiB": 170.36
+      }
+    },
+    {
+      "corpus": "angular-components",
+      "reportSha256BothVariants": "8493847ab7745d36d21daf553ad50408eaa5c2d1ae4a949e68807625260792e1",
+      "1": {
+        "samples": [
+          {
+            "ms": 1051.18,
+            "peakRssMiB": 435.25
+          },
+          {
+            "ms": 1054.1,
+            "peakRssMiB": 433.42
+          },
+          {
+            "ms": 1050.89,
+            "peakRssMiB": 437.92
+          }
+        ],
+        "ms": 1051.18,
+        "peakRssMiB": 435.25
+      },
+      "2": {
+        "samples": [
+          {
+            "ms": 983.31,
+            "peakRssMiB": 464.19
+          },
+          {
+            "ms": 995.76,
+            "peakRssMiB": 462.55
+          },
+          {
+            "ms": 977.91,
+            "peakRssMiB": 464.27
+          }
+        ],
+        "ms": 983.31,
+        "peakRssMiB": 464.19
+      }
+    },
+    {
+      "corpus": "playwright",
+      "reportSha256BothVariants": "db48c57c8248870ee565068c510274b08e67506fb9ca48462f7bd706e314dc12",
+      "1": {
+        "samples": [
+          {
+            "ms": 1080.34,
+            "peakRssMiB": 673.73
+          },
+          {
+            "ms": 1053.41,
+            "peakRssMiB": 673.64
+          },
+          {
+            "ms": 1068.08,
+            "peakRssMiB": 674.14
+          }
+        ],
+        "ms": 1068.08,
+        "peakRssMiB": 673.73
+      },
+      "2": {
+        "samples": [
+          {
+            "ms": 968.22,
+            "peakRssMiB": 695.3
+          },
+          {
+            "ms": 1042.2,
+            "peakRssMiB": 725.61
+          },
+          {
+            "ms": 1056.05,
+            "peakRssMiB": 722.33
+          }
+        ],
+        "ms": 1042.2,
+        "peakRssMiB": 722.33
+      }
+    },
+    {
+      "corpus": "nextjs",
+      "reportSha256BothVariants": "5d80808e697868e17d1fade473ff66eea653385d98480db12b48728a80d71132",
+      "1": {
+        "samples": [
+          {
+            "ms": 3877.56,
+            "peakRssMiB": 1382.19
+          },
+          {
+            "ms": 3928.56,
+            "peakRssMiB": 1389.19
+          },
+          {
+            "ms": 3907.49,
+            "peakRssMiB": 1388.62
+          }
+        ],
+        "ms": 3907.49,
+        "peakRssMiB": 1388.62
+      },
+      "2": {
+        "samples": [
+          {
+            "ms": 3309.94,
+            "peakRssMiB": 1417.66
+          },
+          {
+            "ms": 3242.16,
+            "peakRssMiB": 1418.56
+          },
+          {
+            "ms": 3216.38,
+            "peakRssMiB": 1413.33
+          }
+        ],
+        "ms": 3242.16,
+        "peakRssMiB": 1417.66
+      }
+    },
+    {
+      "corpus": "nx",
+      "reportSha256BothVariants": "35365784054ef68b79ef39a6462fd7fb615164f8dbc128806c68c581bbb62dd2",
+      "1": {
+        "samples": [
+          {
+            "ms": 2687.45,
+            "peakRssMiB": 1354.97
+          },
+          {
+            "ms": 2761.78,
+            "peakRssMiB": 1354.7
+          },
+          {
+            "ms": 2723.35,
+            "peakRssMiB": 1445.39
+          }
+        ],
+        "ms": 2723.35,
+        "peakRssMiB": 1354.97
+      },
+      "2": {
+        "samples": [
+          {
+            "ms": 2498.74,
+            "peakRssMiB": 1341.27
+          },
+          {
+            "ms": 2535.21,
+            "peakRssMiB": 1457.41
+          },
+          {
+            "ms": 2527.92,
+            "peakRssMiB": 1466.08
+          }
+        ],
+        "ms": 2527.92,
+        "peakRssMiB": 1457.41
+      }
+    }
+  ]
+}

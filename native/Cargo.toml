@@ -5,15 +5,16 @@ edition = "2024"
 publish = false
 
 [lib]
-path = "tokens.rs"
+path = "scanner.rs"
 crate-type = ["staticlib"]
 
 [features]
-combined-addon = ["tsrs_core/plain-ptrs"]
+combined-addon = ["tsrs_core/plain-ptrs", "dep:tsrs_parser"]
 
 [dependencies]
 tsrs_ast = "=7.1.0-beta.tsrs9"
 tsrs_core = "=7.1.0-beta.tsrs9"
+tsrs_parser = { version = "=7.1.0-beta.tsrs9", optional = true }
 tsrs_scanner = "=7.1.0-beta.tsrs9"
 
 [profile.release]

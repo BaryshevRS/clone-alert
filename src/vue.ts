@@ -15,11 +15,8 @@
  *
  * @packageDocumentation
  */
-import type * as TsAst from 'typescript/ast' with { 'resolution-mode': 'import' };
 import { type RawToken, S } from './core';
 import { DEFAULTS, moduleResolveDirs, optional, remap, type TokenizeOptions, tokenizeTypeScript } from './tokenizers';
-
-const ts: typeof TsAst = require('typescript/ast');
 
 const VUE = `${S}VUE:`; // structural markup marker
 const VUE_TEXT = `${S}VUETEXT`; // non-empty static text
@@ -60,8 +57,7 @@ export function tokenizeVue(filePath: string, source: string, options: TokenizeO
     for (const block of [descriptor.scriptSetup, descriptor.script]) {
         if (!block) continue;
         const lang = block.lang ?? 'js';
-        const kind =
-            lang === 'tsx' || lang === 'jsx' ? ts.ScriptKind.TSX : lang === 'ts' ? ts.ScriptKind.TS : ts.ScriptKind.JS;
+        const kind = lang === 'tsx' || lang === 'jsx' ? 'tsx' : lang === 'ts' ? 'ts' : 'js';
         const baseLine = block.loc.start.line; // 1-based
         const baseCol = block.loc.start.column; // 1-based
         for (const t of tokenizeTypeScript(filePath, block.content, o, kind)) out.push(remap(t, baseLine, baseCol));
@@ -88,7 +84,7 @@ export function tokenizeVue(filePath: string, source: string, options: TokenizeO
             if (!start || !end || typeof start.offset !== 'number' || typeof end.offset !== 'number') return;
             const code = source.slice(start.offset, end.offset);
             if (!code.trim()) return;
-            for (const t of tokenizeTypeScript(filePath, code, o, ts.ScriptKind.TS)) {
+            for (const t of tokenizeTypeScript(filePath, code, o)) {
                 out.push(remap(t, start.line, start.column));
             }
         };

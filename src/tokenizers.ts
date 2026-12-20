@@ -6,10 +6,11 @@
  */
 import type * as TsAst from 'typescript/ast' with { 'resolution-mode': 'import' };
 import { type RawToken, TS_ID, TS_LIT } from './core';
+import { CpdSuppression } from './cpd-suppression';
 import { nativeBinding } from './native-binding';
-import { projectNativeSpans, tsrsDialect } from './native-tokens';
-
-const ts: typeof TsAst = require('typescript/ast');
+import { isTypeScriptFile, projectNativeSpans, scanWithTsrs } from './native-tokens';
+import { createLineMap, type LineMap } from './source-positions';
+import { loadTypeScript } from './typescript-fallback';
 
 // ESM users: replace require with createRequire(import.meta.url), or make the
 // functions async and use dynamic import.
@@ -17,6 +18,8 @@ declare const require: {
     (name: string): any;
     resolve: (name: string, options?: { paths?: string[] }) => string;
 };
+
+export type ScriptKind = 'js' | 'jsx' | 'ts' | 'tsx';
 
 export interface TokenizeOptions {
     ignoreIdentifiers?: boolean;
@@ -97,31 +100,29 @@ export function remap(tok: RawToken, baseLine: number, baseCol: number): RawToke
 }
 
 /**
- * Tokenize TS / TSX / JSX via the TypeScript scanner. CPD counts the stream of
+ * Tokenize JavaScript or TypeScript. CPD counts the stream of
  * lexical tokens, including keywords and punctuation.
  */
 export function tokenizeTypeScript(
     filePath: string,
     source: string,
     opts: TokenizeOptions = {},
-    scriptKind: TsAst.ScriptKind = ts.ScriptKind.TS
+    scriptKind: ScriptKind = 'ts',
+    preparedSpans?: Uint32Array
 ): RawToken[] {
     if (nativeBinding) {
-        const dialect = tsrsDialect(filePath, opts);
-        if (dialect !== undefined && !source.includes('CPD-OFF')) {
-            const spans = nativeBinding.scan(source, dialect);
-            if (spans[0] === 0 && spans[1] === 0) return projectNativeSpans(source, spans, opts);
-        }
+        const spans = preparedSpans ?? scanWithTsrs(nativeBinding.scan, filePath, source, opts, scriptKind);
+        if (spans[0] === 0 && spans[1] === 0) return projectNativeSpans(source, spans, opts);
     }
+    const ts = loadTypeScript('typescript/ast');
     const o = { ...DEFAULTS, ...opts };
     // Map offsets without parsing an AST.
     const sf = createLineMap(source);
-    const suppressedRanges = findCpdSuppressedRanges(source);
+    const suppression = new CpdSuppression();
+    const trackSuppression = source.includes('CPD-OFF');
     const scanner = ts.createScanner(
-        true,
-        scriptKind === ts.ScriptKind.TSX || scriptKind === ts.ScriptKind.JSX
-            ? ts.LanguageVariant.JSX
-            : ts.LanguageVariant.Standard,
+        !trackSuppression,
+        scriptKind === 'tsx' || scriptKind === 'jsx' ? ts.LanguageVariant.JSX : ts.LanguageVariant.Standard,
         source
     );
     const out: RawToken[] = [];
@@ -161,30 +162,54 @@ export function tokenizeTypeScript(
     // Brace depth inside each active ${…} interpolation. At zero, the next `}`
     // closes the interpolation -> rescan it as TemplateMiddle/Tail.
     const templateBraceDepth: number[] = [];
-    const bumpTemplateDepth = (kind: TsAst.SyntaxKind) => {
-        if (!splitTemplates) return;
-        const top = templateBraceDepth.length - 1;
+    const bumpTemplateDepth = (kind: TsAst.SyntaxKind, depths = templateBraceDepth) => {
+        const top = depths.length - 1;
         switch (kind) {
             case ts.SyntaxKind.TemplateHead:
-                templateBraceDepth.push(0);
+                depths.push(0);
                 break;
             case ts.SyntaxKind.TemplateTail:
-                templateBraceDepth.pop();
+                depths.pop();
                 break;
             case ts.SyntaxKind.OpenBraceToken:
-                if (top >= 0) templateBraceDepth[top]++;
+                if (top >= 0) depths[top]++;
                 break;
             case ts.SyntaxKind.CloseBraceToken:
-                if (top >= 0) templateBraceDepth[top]--;
+                if (top >= 0) depths[top]--;
                 break;
             default:
                 break;
         }
     };
 
+    const readComment = (kind: TsAst.SyntaxKind) => {
+        if (kind === ts.SyntaxKind.SingleLineCommentTrivia || kind === ts.SyntaxKind.MultiLineCommentTrivia) {
+            suppression.addComment(source.slice(scanner.getTokenStart(), scanner.getTokenEnd()));
+        }
+    };
+
+    const scanTemplateComments = (end: number) => {
+        const depths = [0];
+        while (scanner.getTokenEnd() < end && depths.length > 0) {
+            let kind = scanner.scan();
+            if (kind === ts.SyntaxKind.EndOfFile || scanner.getTokenStart() >= end || scanner.getTokenEnd() > end)
+                break;
+            readComment(kind);
+            if (kind === ts.SyntaxKind.CloseBraceToken && depths.at(-1) === 0) {
+                kind = scanner.reScanTemplateToken(false);
+            }
+            bumpTemplateDepth(kind, depths);
+            if (scanner.getTokenStart() === scanner.getTokenEnd()) break;
+        }
+    };
+
     for (;;) {
         let kind = scanner.scan();
         if (kind === ts.SyntaxKind.EndOfFile) break;
+        if (trackSuppression && kind >= ts.SyntaxKind.FirstTriviaToken && kind <= ts.SyntaxKind.LastTriviaToken) {
+            readComment(kind);
+            continue;
+        }
 
         // Closing `}` of an interpolation: rescan it as a template continuation.
         if (
@@ -203,18 +228,28 @@ export function tokenizeTypeScript(
             tokenEnd += (source.codePointAt(tokenStart) ?? 0) > 0xffff ? 2 : 1;
             scanner.resetTokenState(tokenEnd);
         }
-        if (isSuppressed(tokenStart, suppressedRanges)) {
-            bumpTemplateDepth(kind); // keep the stack in sync through CPD-OFF
+        const tokenSuppressed = suppression.active;
+        const wholeTemplate = !splitTemplates && kind === ts.SyntaxKind.TemplateHead;
+        if (wholeTemplate) {
+            const templateEnd = findTemplateLiteralEnd(source, tokenStart);
+            if (trackSuppression && source.slice(tokenEnd, templateEnd).includes('CPD-')) {
+                scanTemplateComments(templateEnd);
+            }
+            tokenEnd = templateEnd;
+            scanner.resetTokenState(tokenEnd);
+        }
+        if (tokenSuppressed) {
+            if (splitTemplates) bumpTemplateDepth(kind); // keep the stack in sync through CPD-OFF
             continue;
         }
 
-        if (pmdTypeScript && kind === ts.SyntaxKind.SlashToken && canStartPmdRegexpLiteral(previousTokenKind)) {
+        if (pmdTypeScript && kind === ts.SyntaxKind.SlashToken && canStartPmdRegexpLiteral(previousTokenKind, ts)) {
             kind = scanner.reScanSlashToken();
             tokenEnd = scanner.getTokenEnd();
         }
 
         // typescript mode: split part of the template into PMD atoms.
-        if (splitTemplates && isTemplatePart(kind)) {
+        if (splitTemplates && isTemplatePart(kind, ts)) {
             bumpTemplateDepth(kind);
             for (const atom of expandTemplateSpan(source, sf, tokenStart, tokenEnd, o)) {
                 out.push(atom);
@@ -224,13 +259,11 @@ export function tokenizeTypeScript(
         }
 
         // native mode: the whole template with substitutions is one token.
-        if (!splitTemplates && kind === ts.SyntaxKind.TemplateHead) {
-            const templateEnd = findTemplateLiteralEnd(source, tokenStart);
-            scanner.resetTokenState(templateEnd);
+        if (wholeTemplate) {
             const { line, character } = sf.getLineAndCharacterOfPosition(tokenStart);
-            const end = positionAtTokenEnd(sf, templateEnd);
+            const end = positionAtTokenEnd(sf, tokenEnd);
             out.push({
-                image: o.ignoreLiterals ? TS_LIT : source.slice(tokenStart, templateEnd),
+                image: o.ignoreLiterals ? TS_LIT : source.slice(tokenStart, tokenEnd),
                 line: line + 1,
                 column: character + 1,
                 endLine: end.line,
@@ -240,7 +273,7 @@ export function tokenizeTypeScript(
             continue;
         }
 
-        bumpTemplateDepth(kind); // balance { } inside an interpolation
+        if (splitTemplates) bumpTemplateDepth(kind); // balance { } inside an interpolation
 
         const image = normalize(kind, normalizeStringContinuation(source.slice(tokenStart, tokenEnd)));
         if (image === null) continue;
@@ -259,7 +292,7 @@ export function tokenizeTypeScript(
     return out;
 }
 
-function canStartPmdRegexpLiteral(previousKind: TsAst.SyntaxKind | null): boolean {
+function canStartPmdRegexpLiteral(previousKind: TsAst.SyntaxKind | null, ts: typeof TsAst): boolean {
     if (previousKind === null) {
         return true;
     }
@@ -286,48 +319,6 @@ function canStartPmdRegexpLiteral(previousKind: TsAst.SyntaxKind | null): boolea
         default:
             return true;
     }
-}
-
-// PMD typescript compatibility applies only to TS files; .js/.jsx go through the
-// native scanner with no PMD massaging.
-function isTypeScriptFile(filePath: string, scriptKind: TsAst.ScriptKind): boolean {
-    const ext = pathExt(filePath);
-    if (ext === '.ts' || ext === '.tsx' || ext === '.mts' || ext === '.cts') return true;
-    if (ext === '.js' || ext === '.jsx' || ext === '.mjs' || ext === '.cjs') return false;
-    return scriptKind === ts.ScriptKind.TS || scriptKind === ts.ScriptKind.TSX;
-}
-
-function pathExt(filePath: string): string {
-    const dot = filePath.lastIndexOf('.');
-    return dot === -1 ? '' : filePath.slice(dot).toLowerCase();
-}
-
-// Offset -> {line, character} mapping without parsing an AST.
-interface LineMap {
-    getLineAndCharacterOfPosition(pos: number): { line: number; character: number };
-}
-
-function createLineMap(source: string): LineMap {
-    const lineStarts = ts.computeLineStarts(source);
-    let line = 0;
-    return {
-        getLineAndCharacterOfPosition(pos) {
-            // Token positions normally come in source order.
-            if (pos >= lineStarts[line]) {
-                while (line + 1 < lineStarts.length && lineStarts[line + 1] <= pos) line++;
-            } else {
-                let low = 0;
-                let high = line - 1;
-                while (low < high) {
-                    const mid = (low + high + 1) >>> 1;
-                    if (lineStarts[mid] <= pos) low = mid;
-                    else high = mid - 1;
-                }
-                line = low;
-            }
-            return { line, character: pos - lineStarts[line] };
-        },
-    };
 }
 
 function positionAtTokenEnd(sf: LineMap, offset: number): { line: number; column: number } {
@@ -364,7 +355,7 @@ function findTemplateLiteralEnd(source: string, start: number): number {
     return source.length;
 }
 
-function isTemplatePart(kind: TsAst.SyntaxKind): boolean {
+function isTemplatePart(kind: TsAst.SyntaxKind, ts: typeof TsAst): boolean {
     return (
         kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral ||
         kind === ts.SyntaxKind.TemplateHead ||
@@ -409,40 +400,17 @@ function expandTemplateSpan(
     return atoms;
 }
 
-function isSuppressed(offset: number, ranges: { start: number; end: number }[]): boolean {
-    return ranges.some((range) => offset >= range.start && offset < range.end);
-}
-
-function findCpdSuppressedRanges(source: string): { start: number; end: number }[] {
-    const ranges: { start: number; end: number }[] = [];
-    const comments = source.matchAll(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g);
-    let start: number | null = null;
-
-    for (const comment of comments) {
-        const image = comment[0];
-        const index = comment.index;
-        if (image.includes('CPD-OFF') && start === null) {
-            start = index;
-        }
-        if (image.includes('CPD-ON') && start !== null) {
-            ranges.push({ start, end: index + image.length });
-            start = null;
-        }
-    }
-
-    if (start !== null) {
-        ranges.push({ start, end: source.length });
-    }
-
-    return ranges;
-}
-
 const TSX_EXT = new Set(['.tsx', '.jsx']);
 const JS_EXT = new Set(['.js', '.mjs', '.cjs']);
-export function scriptKindFor(ext: string): TsAst.ScriptKind {
-    if (TSX_EXT.has(ext)) return ts.ScriptKind.TSX;
-    if (JS_EXT.has(ext)) return ts.ScriptKind.JS;
-    return ts.ScriptKind.TS;
+const TS_EXT = new Set(['.ts', '.mts', '.cts']);
+
+export function isScriptExtension(ext: string): boolean {
+    return TS_EXT.has(ext) || TSX_EXT.has(ext) || JS_EXT.has(ext);
+}
+export function scriptKindFor(ext: string): ScriptKind {
+    if (TSX_EXT.has(ext)) return 'tsx';
+    if (JS_EXT.has(ext)) return 'js';
+    return 'ts';
 }
 
 // Vue (.vue) and Svelte (.svelte) live in their own extension modules src/vue.ts

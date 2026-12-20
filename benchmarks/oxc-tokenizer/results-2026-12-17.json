@@ -4,13 +4,9 @@
   "typescript": "7.1.0-beta",
   "oxcParser": "0.163.0",
   "rustc": "1.100.1 (20ddd0171 2026-11-25)",
-  "macos": "26.5.2",
   "runs": 5,
   "environment": {
-    "node": "v25.9.0",
-    "platform": "darwin",
-    "arch": "arm64",
-    "cpu": "Apple M1"
+    "node": "v25.9.0"
   },
   "results": [
     {

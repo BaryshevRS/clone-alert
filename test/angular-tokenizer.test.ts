@@ -259,6 +259,35 @@ describe('extractAngularInlineTemplates', () => {
         expect(out).toHaveLength(1);
         expect(out[0].code).toBe('<div>{{x}}</div>');
     });
+
+    test('preserves decoded literals and UTF-16 positions across line endings', () => {
+        const src = [
+            'const prefix = "😀";\r\n',
+            String.raw`/*😀*/ @Component({ template: '<p>\u{1F600}\n</p>' }) class A {}`,
+            '\u2028',
+            '@Component({ template: `<div>\r\n  {{value}}\r</div>` }) class B {}',
+        ].join('');
+        expect(extractAngularInlineTemplates('c.ts', src)).toEqual([
+            { code: '<p>😀\n</p>', line: 2, col: 32 },
+            { code: '<div>\n  {{value}}\n</div>', line: 3, col: 25 },
+        ]);
+    });
+
+    test('only reads direct identifier properties with static literal values', () => {
+        const src = [
+            'const call = Component({ template: "ignored" });',
+            '@other.Component({ template: "ignored" }) class A {}',
+            '@Component({ [template]: "ignored", "template": "ignored" }) class B {}',
+            '@Component({ options: { template: "ignored" }, template: ("ignored") }) class C {}',
+            '@Component({ template: `<p>${value}</p>` }) class D {}',
+        ].join('\n');
+        expect(extractAngularInlineTemplates('c.ts', src)).toEqual([]);
+    });
+
+    test('still extracts a complete template from a file with a syntax error', () => {
+        const src = '@Component({ template: "<p>{{a}}</p>" }) class C {}\nconst broken =';
+        expect(extractAngularInlineTemplates('c.ts', src)).toEqual([{ code: '<p>{{a}}</p>', line: 1, col: 25 }]);
+    });
 });
 
 describe('Cpd — clone detection in templates (e2e)', () => {

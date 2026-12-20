@@ -1,0 +1,61 @@
+{
+  "node": "v25.9.0",
+  "scanner": "tsrs",
+  "matchEngine": "Rust",
+  "format": "ai",
+  "extensions": [
+    "ts",
+    "tsx",
+    "jsx",
+    "js",
+    "mts",
+    "cts",
+    "mjs",
+    "cjs",
+    "html"
+  ],
+  "cliOptions": [
+    "--angular-inline-templates",
+    "--no-gitignore",
+    "--no-config",
+    "--no-fail-on-violation"
+  ],
+  "results": [
+    {
+      "corpus": "nest",
+      "minimumTokens": 50,
+      "clones": 1307,
+      "reportSha256BothVersions": "8af6cefa0a54460fe5a8c1eee851259eaf4f2dce8c163a70fa46c6f780a48ee8"
+    },
+    {
+      "corpus": "angular-components",
+      "minimumTokens": 50,
+      "clones": 7576,
+      "reportSha256BothVersions": "8493847ab7745d36d21daf553ad50408eaa5c2d1ae4a949e68807625260792e1"
+    },
+    {
+      "corpus": "playwright",
+      "minimumTokens": 50,
+      "clones": 23795,
+      "reportSha256BothVersions": "db48c57c8248870ee565068c510274b08e67506fb9ca48462f7bd706e314dc12"
+    },
+    {
+      "corpus": "nextjs",
+      "minimumTokens": 50,
+      "clones": 54940,
+      "reportSha256BothVersions": "5d80808e697868e17d1fade473ff66eea653385d98480db12b48728a80d71132"
+    },
+    {
+      "corpus": "nx",
+      "minimumTokens": 50,
+      "clones": 102062,
+      "reportSha256BothVersions": "35365784054ef68b79ef39a6462fd7fb615164f8dbc128806c68c581bbb62dd2"
+    },
+    {
+      "corpus": "fixture",
+      "minimumTokens": 5,
+      "clones": 6,
+      "reportSha256BothVersions": "52af4998e179929a9510fe0826852ccd6cb77f6fb29ca606a63b3948d50b631a"
+    }
+  ]
+}

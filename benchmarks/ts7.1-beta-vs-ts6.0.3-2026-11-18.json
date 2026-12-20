@@ -3,9 +3,6 @@
   "before": "clone-alert 1.1.5 source with TypeScript 6.0.3",
   "after": "clone-alert worktree with TypeScript 7.1.0-beta",
   "node": "v25.9.0",
-  "platform": "darwin",
-  "arch": "arm64",
-  "cpu": "Apple M1",
   "runs": 5,
   "protocol": "One warm-up per version, then five timed CLI runs in alternating order. Pure .ts files, minimum-tokens 50, ai report, no gitignore. Reports must have identical SHA-256 hashes.",
   "results": [

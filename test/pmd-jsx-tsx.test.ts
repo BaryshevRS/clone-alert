@@ -1,14 +1,29 @@
-import type * as TsAst from 'typescript/ast' with { 'resolution-mode': 'import' };
 import { describe, expect, test } from 'vitest';
 import { Cpd } from '../src/index';
 import { tokenizeTypeScript } from '../src/tokenizers';
 
-const ts: typeof TsAst = require('typescript/ast');
-
 describe('JSX and TSX tokenization', () => {
+    test.each([
+        ['sample.ts', 'ts'],
+        ['sample.js', 'js'],
+    ] as const)('uses comment tokens for CPD directives in %s', (file, kind) => {
+        const source = [
+            'const note = "// CPD-OFF";',
+            'const afterString = 1;',
+            'const template = `value ${/* CPD-OFF */ input}`;',
+            'const hidden = 2;',
+            '/* CPD-ON */',
+            'const afterComment = 3;',
+        ].join('\r\n');
+        const images = tokenizeTypeScript(file, source, {}, kind).map((token) => token.image);
+        expect(images).toContain('afterString');
+        expect(images).not.toContain('hidden');
+        expect(images).toContain('afterComment');
+    });
+
     test('tokenizes JavaScript natively without PMD typescript massaging', () => {
         const source = 'const copy = (value) => ({ ...value });';
-        const images = tokenizeTypeScript('sample.js', source, {}, ts.ScriptKind.JS).map((token) => token.image);
+        const images = tokenizeTypeScript('sample.js', source, {}, 'js').map((token) => token.image);
 
         // PMD typescript compatibility is .ts-only: .js arrow/spread stay single tokens.
         expect(images).toContain('=>');
@@ -17,15 +32,12 @@ describe('JSX and TSX tokenization', () => {
 
     test('keeps .js native regardless of the PMD typescript flag', () => {
         const source = 'const copy = (value) => ({ ...value });';
-        const on = tokenizeTypeScript('sample.js', source, { pmdTypescriptCompatibility: true }, ts.ScriptKind.JS).map(
+        const on = tokenizeTypeScript('sample.js', source, { pmdTypescriptCompatibility: true }, 'js').map(
             (token) => token.image
         );
-        const off = tokenizeTypeScript(
-            'sample.js',
-            source,
-            { pmdTypescriptCompatibility: false },
-            ts.ScriptKind.JS
-        ).map((token) => token.image);
+        const off = tokenizeTypeScript('sample.js', source, { pmdTypescriptCompatibility: false }, 'js').map(
+            (token) => token.image
+        );
 
         expect(on).toEqual(off);
         expect(on).toContain('=>');
@@ -33,7 +45,7 @@ describe('JSX and TSX tokenization', () => {
 
     test('keeps arrow and spread intact for TypeScript', () => {
         const source = 'const copy = (value: Data) => ({ ...value });';
-        const images = tokenizeTypeScript('sample.ts', source, {}, ts.ScriptKind.TS).map((token) => token.image);
+        const images = tokenizeTypeScript('sample.ts', source, {}, 'ts').map((token) => token.image);
 
         expect(images).toContain('=>');
         expect(images).toContain('...');
@@ -41,19 +53,16 @@ describe('JSX and TSX tokenization', () => {
 
     test('collapses regexp literals for TS in PMD typescript mode by default', () => {
         const source = 'const pattern = /^foo[0-9]+$/i;';
-        const images = tokenizeTypeScript('sample.ts', source, {}, ts.ScriptKind.TS).map((token) => token.image);
+        const images = tokenizeTypeScript('sample.ts', source, {}, 'ts').map((token) => token.image);
 
         expect(images).toEqual(['const', 'pattern', '=', '/^foo[0-9]+$/i', ';']);
     });
 
     test('keeps native scanner regexp tokens when PMD typescript compatibility is disabled', () => {
         const source = 'const pattern = /^foo[0-9]+$/i;';
-        const images = tokenizeTypeScript(
-            'sample.ts',
-            source,
-            { pmdTypescriptCompatibility: false },
-            ts.ScriptKind.TS
-        ).map((token) => token.image);
+        const images = tokenizeTypeScript('sample.ts', source, { pmdTypescriptCompatibility: false }, 'ts').map(
+            (token) => token.image
+        );
 
         expect(images).not.toContain('/^foo[0-9]+$/i');
         expect(images).toContain('/');
@@ -66,7 +75,7 @@ describe('JSX and TSX tokenization', () => {
             'View.jsx',
             source,
             { ignoreIdentifiers: false, ignoreLiterals: false },
-            ts.ScriptKind.JSX
+            'jsx'
         ).map((token) => token.image);
 
         expect(images).toContain('<');
@@ -76,9 +85,9 @@ describe('JSX and TSX tokenization', () => {
     });
 
     test.each([
-        ['sample.jsx', ts.ScriptKind.JSX],
-        ['sample.tsx', ts.ScriptKind.TSX],
-    ])('advances past numeric HTML entities in %s', (file, kind) => {
+        ['sample.jsx', 'jsx'],
+        ['sample.tsx', 'tsx'],
+    ] as const)('advances past numeric HTML entities in %s', (file, kind) => {
         const tokens = tokenizeTypeScript(file, '<span>&#8209;</span>', {}, kind);
 
         expect(tokens.map((token) => token.image)).toEqual([
@@ -122,7 +131,7 @@ describe('Template literal granularity (--pmd-typescript-compatibility)', () => 
     const src = `const msg = \`hi \${alpha} mid \${beta}\`;`;
 
     test('TS default splits a template into PMD typescript per-atom tokens', () => {
-        const images = tokenizeTypeScript('x.ts', src, {}, ts.ScriptKind.TS).map((token) => token.image);
+        const images = tokenizeTypeScript('x.ts', src, {}, 'ts').map((token) => token.image);
 
         // grammar TypeScriptLexer.g4: backtick / ${ / } and one token per text char.
         expect(images).toEqual([
@@ -150,7 +159,7 @@ describe('Template literal granularity (--pmd-typescript-compatibility)', () => 
     });
 
     test('TS with the flag disabled keeps the template as one native token', () => {
-        const images = tokenizeTypeScript('x.ts', src, { pmdTypescriptCompatibility: false }, ts.ScriptKind.TS).map(
+        const images = tokenizeTypeScript('x.ts', src, { pmdTypescriptCompatibility: false }, 'ts').map(
             (token) => token.image
         );
 
@@ -158,21 +167,19 @@ describe('Template literal granularity (--pmd-typescript-compatibility)', () => 
     });
 
     test('JavaScript keeps a template as one token (compat is TS-only)', () => {
-        const images = tokenizeTypeScript('x.js', src, {}, ts.ScriptKind.JS).map((token) => token.image);
+        const images = tokenizeTypeScript('x.js', src, {}, 'js').map((token) => token.image);
 
         expect(images).toEqual(['const', 'msg', '=', `\`hi \${alpha} mid \${beta}\``, ';']);
     });
 
     test('TS keeps interpolation braces balanced against object literals', () => {
-        const images = tokenizeTypeScript('x.ts', `const a = \`p\${ {k:1} }q\`;`, {}, ts.ScriptKind.TS).map(
-            (token) => token.image
-        );
+        const images = tokenizeTypeScript('x.ts', `const a = \`p\${ {k:1} }q\`;`, {}, 'ts').map((token) => token.image);
 
         expect(images).toEqual(['const', 'a', '=', '`', 'p', '${', '{', 'k', ':', '1', '}', '}', 'q', '`', ';']);
     });
 
     test('TS splits nested template literals', () => {
-        const images = tokenizeTypeScript('x.ts', `const a = \`x\${ \`y\${z}\` }w\`;`, {}, ts.ScriptKind.TS).map(
+        const images = tokenizeTypeScript('x.ts', `const a = \`x\${ \`y\${z}\` }w\`;`, {}, 'ts').map(
             (token) => token.image
         );
 

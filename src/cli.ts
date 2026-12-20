@@ -2,12 +2,17 @@
 
 import { once } from 'node:events';
 import * as fs from 'node:fs';
+import { availableParallelism } from 'node:os';
 import * as path from 'node:path';
 import { type CloneRecord, fingerprint, readBaseline, writeBaseline } from './baseline';
 import type { Match } from './core';
 import { collectFiles, toPosix } from './files';
 import { Cpd, type CpdOptions, type MatchLocation } from './index';
+import { nativeBinding } from './native-binding';
+import { scanBatchSize, scanInParallel } from './parallel-scan';
 import { computeStats, formatStatsLine } from './stats';
+import { selectTreeSitterLanguages, TreeSitterDependencyError, treeSitterLanguage } from './tree-sitter';
+import { TypeScriptFallbackError } from './typescript-fallback';
 
 type ReportFormat =
     | 'text'
@@ -28,6 +33,7 @@ interface CliOptions extends CpdOptions {
     nonRecursive: boolean;
     skipDuplicateFiles: boolean;
     skipLexicalErrors: boolean;
+    workers: 1 | 2;
     format: ReportFormat;
     failOnViolation: boolean;
     baselinePath?: string;
@@ -66,8 +72,10 @@ Options:
                                   shields prints a shields.io endpoint JSON for a
                                   duplication badge.
   --extensions <ext[,ext...]>     Extensions to include. Default: ts,tsx,js,jsx,vue,svelte,html.
+                                 Tree-sitter extensions require the corresponding optional grammar.
   --exclude <glob[,glob...]>      Exclude files or directories. Can be repeated.
   --non-recursive                 Scan only the top level of each directory.
+  --workers <1|2>                Scan with up to two workers on large inputs. Default: 2.
   --gitignore                     Skip files ignored by .gitignore (nested files
                                   honored, within the git repo). Default.
   --no-gitignore                  Scan files even if .gitignore would ignore them.
@@ -121,7 +129,7 @@ Examples:
 
 type FileScanner = (cpd: Cpd, files: readonly string[], options: CliOptions) => number | Promise<number>;
 
-async function main(argv: string[], scanFiles: FileScanner = scanFilesSequentially): Promise<number> {
+async function main(argv: string[], scanFiles: FileScanner = scanFilesWithWorkers): Promise<number> {
     let options: CliOptions;
     try {
         options = parseArgs(argv, resolveConfig(argv));
@@ -160,6 +168,10 @@ async function main(argv: string[], scanFiles: FileScanner = scanFilesSequential
         return 2;
     }
 
+    if (require.main === module && [...options.extensions].some(treeSitterLanguage)) {
+        selectTreeSitterLanguages(files);
+    }
+
     const cpd = new Cpd(options);
     const scanExit = await scanFiles(cpd, files, options);
     if (scanExit !== 0) return scanExit;
@@ -191,16 +203,51 @@ function scanFilesSequentially(cpd: Cpd, files: readonly string[], options: CliO
         try {
             cpd.addPath(file);
         } catch (error) {
-            if (options.skipLexicalErrors) {
-                console.error(`clone-alert: skipping ${file}: ${(error as Error).message}`);
-                continue;
-            }
-            console.error(`clone-alert: ${(error as Error).message}`);
-            console.error('clone-alert: pass --skip-lexical-errors to skip files that fail to tokenize.');
-            return 2;
+            if (!skipScanError(file, error as Error, options)) return 2;
         }
     }
 
+    return 0;
+}
+
+function skipScanError(file: string, error: Error, options: CliOptions): boolean {
+    if (error instanceof TypeScriptFallbackError || error instanceof TreeSitterDependencyError) {
+        console.error(`clone-alert: ${file}: ${error.message}`);
+        return false;
+    }
+    if (options.skipLexicalErrors) {
+        console.error(`clone-alert: skipping ${file}: ${error.message}`);
+        return true;
+    }
+    console.error(`clone-alert: ${error.message}`);
+    console.error('clone-alert: pass --skip-lexical-errors to skip files that fail to tokenize.');
+    return false;
+}
+
+async function scanFilesWithWorkers(cpd: Cpd, files: readonly string[], options: CliOptions): Promise<number> {
+    if (
+        options.workers === 1 ||
+        availableParallelism() < 2 ||
+        !nativeBinding ||
+        options.skipDuplicateFiles ||
+        files.length <= scanBatchSize
+    ) {
+        return scanFilesSequentially(cpd, files, options);
+    }
+
+    try {
+        for await (const file of scanInParallel(files, options)) {
+            try {
+                if ('error' in file) throw new Error(file.error);
+                cpd.addSource(file.path, file.source, file.spans);
+            } catch (error) {
+                if (!skipScanError(file.path, error as Error, options)) return 2;
+            }
+        }
+    } catch (error) {
+        console.error(`clone-alert: ${(error as Error).message}`);
+        return 2;
+    }
     return 0;
 }
 
@@ -250,6 +297,7 @@ function builtinDefaults(): CliOptions {
         nonRecursive: false,
         skipDuplicateFiles: false,
         skipLexicalErrors: false,
+        workers: 2,
         minTileSize: 50,
         ignoreIdentifiers: false,
         ignoreLiterals: false,
@@ -274,6 +322,7 @@ function parseArgs(argv: string[], base: CliOptions = builtinDefaults()): CliOpt
     let nonRecursive = base.nonRecursive;
     let skipDuplicateFiles = base.skipDuplicateFiles;
     let skipLexicalErrors = base.skipLexicalErrors;
+    let workers = base.workers;
     let minTileSize = base.minTileSize ?? 50;
     let ignoreIdentifiers = base.ignoreIdentifiers ?? false;
     let ignoreLiterals = base.ignoreLiterals ?? false;
@@ -341,6 +390,13 @@ function parseArgs(argv: string[], base: CliOptions = builtinDefaults()): CliOpt
         }
         if (arg.startsWith('--format=')) {
             format = parseFormat(arg.slice('--format='.length));
+            continue;
+        }
+        if (arg === '--workers' || arg.startsWith('--workers=')) {
+            workers = parseWorkerCount(
+                arg === '--workers' ? requireValue(argv, ++i, arg) : arg.slice('--workers='.length),
+                '--workers'
+            );
             continue;
         }
         if (arg === '--extensions') {
@@ -462,6 +518,7 @@ function parseArgs(argv: string[], base: CliOptions = builtinDefaults()): CliOpt
         nonRecursive,
         skipDuplicateFiles,
         skipLexicalErrors,
+        workers,
         minTileSize,
         ignoreIdentifiers,
         ignoreLiterals,
@@ -487,6 +544,7 @@ interface ConfigFile {
     nonRecursive?: unknown;
     skipDuplicateFiles?: unknown;
     skipLexicalErrors?: unknown;
+    workers?: unknown;
     ignoreIdentifiers?: unknown;
     ignoreLiterals?: unknown;
     pmdTypescriptCompatibility?: unknown;
@@ -507,6 +565,7 @@ const CONFIG_KEYS: readonly string[] = [
     'nonRecursive',
     'skipDuplicateFiles',
     'skipLexicalErrors',
+    'workers',
     'ignoreIdentifiers',
     'ignoreLiterals',
     'pmdTypescriptCompatibility',
@@ -588,6 +647,9 @@ function applyConfig(base: CliOptions, raw: ConfigFile, label: string): void {
     }
     if (raw.minimumTokens !== undefined) {
         base.minTileSize = asPositiveInteger(raw.minimumTokens, label, 'minimumTokens');
+    }
+    if (raw.workers !== undefined) {
+        base.workers = parseWorkerCount(asPositiveInteger(raw.workers, label, 'workers'), `${label} workers`);
     }
     if (raw.format !== undefined) {
         base.format = asFormat(raw.format, label);
@@ -679,6 +741,12 @@ function splitList(value: string): string[] {
         .split(',')
         .map((item) => item.trim())
         .filter(Boolean);
+}
+
+function parseWorkerCount(value: string | number, option: string): 1 | 2 {
+    if (value === '1' || value === 1) return 1;
+    if (value === '2' || value === 2) return 2;
+    throw new Error(`${option} must be 1 or 2`);
 }
 
 function parsePositiveInteger(value: string, option: string): number {

@@ -33,6 +33,30 @@ test('prints help for the CPD-style CLI', async () => {
     expect(stdout).toMatch(/--angular-inline-templates/);
 });
 
+test('rejects unsupported worker counts', async () => {
+    await expect(execFileAsync(process.execPath, [cli, '--workers=3'], { cwd: root })).rejects.toMatchObject({
+        code: 2,
+        stderr: expect.stringContaining('--workers must be 1 or 2'),
+    });
+});
+
+test('keeps scan reports identical with two workers', async () => {
+    const fixture = await makeFixture('scan-workers');
+    await Promise.all(
+        Array.from({ length: 34 }, (_, index) =>
+            writeFile(
+                path.join(fixture, `${index}.${index % 2 ? 'ts' : 'mjs'}`),
+                `/* CPD-OFF */\nconst hidden = ${index};\n/* CPD-ON */\n${DUP_BLOCK}`
+            )
+        )
+    );
+    const args = [cli, '--files', fixture, '--minimum-tokens', '5', '--format', 'json', '--no-fail-on-violation'];
+    const sequential = await execFileAsync(process.execPath, [...args, '--workers', '1'], { cwd: root });
+    const parallel = await execFileAsync(process.execPath, [...args, '--workers', '2'], { cwd: root });
+    expect(sequential.stdout).toContain('duplicates');
+    expect(parallel.stdout).toBe(sequential.stdout);
+});
+
 test('reports duplicate TypeScript code and can fail on violation', async () => {
     const fixture = path.join(tmpdir(), `clone-alert-${process.pid}-${Date.now()}`);
     await mkdir(fixture, { recursive: true });
