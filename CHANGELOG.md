@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0](https://github.com/BaryshevRS/clone-alert/compare/v2.1.0...v2.2.0) (2026-12-20)
+
+
+### Features
+
+* speed up duplicate scans and support more languages ([44903f9](https://github.com/BaryshevRS/clone-alert/commit/44903f9e3ccbffded0518631e101a69e6ca8b6e0))
+
+
+### Bug Fixes
+
+* pass release checks and run them before push ([2fc8204](https://github.com/BaryshevRS/clone-alert/commit/2fc820468860eec2585519a8b9560d835c6bd274))
+
 ## [2.1.0](https://github.com/BaryshevRS/clone-alert/compare/v2.0.0...v2.1.0) (2026-12-19)
 
 
