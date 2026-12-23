@@ -91,11 +91,26 @@ jobs:
             name="${package#@}"
             archive="release-packages/tarballs/${name/\//-}-${version}.tgz"
             test -f "$archive"
+          done
+          publish_binary() {
+            local package="$1" name archive
+            name="${package#@}"
+            archive="release-packages/tarballs/${name/\//-}-${version}.tgz"
             if ! npm view "$package@$version" version --silent | grep -Fxq "$version"; then
-              npm publish "$archive" --access public
+              npm publish "$archive" --access public || return 1
             fi
             wait_for_package "$package"
+          }
+          pids=()
+          for package in "${packages[@]}"; do
+            publish_binary "$package" &
+            pids+=("$!")
           done
+          failed=0
+          for pid in "${pids[@]}"; do
+            if ! wait "$pid"; then failed=1; fi
+          done
+          if [ "$failed" -ne 0 ]; then echo 'Binary publication failed'; exit 1; fi
           if ! npm view "clone-alert@$version" version --silent | grep -Fxq "$version"; then
             npm publish "release-packages/tarballs/clone-alert-$version.tgz" --tag next --access public
           fi
