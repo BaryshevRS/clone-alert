@@ -2,7 +2,7 @@
 
 > Find copy-paste code in your monorepo and block new duplicates in CI.
 
- [![Stop slop](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/stopslop/main/stopslop-badge.json)](https://github.com/BaryshevRS/stopslop) [![clone-alert](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/clone-alert/main/clone-alert-badge.json)](#duplication-badge) [![npm version](https://img.shields.io/npm/v/clone-alert.svg)](https://www.npmjs.com/package/clone-alert) [![CI](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml/badge.svg)](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml)
+ [![AI slop](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/stopslop/main/stopslop-badge.json)](https://github.com/BaryshevRS/stopslop) [![clone-alert](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/BaryshevRS/clone-alert/main/clone-alert-badge.json)](#duplication-badge) [![npm version](https://img.shields.io/npm/v/clone-alert.svg)](https://www.npmjs.com/package/clone-alert) [![CI](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml/badge.svg)](https://github.com/BaryshevRS/clone-alert/actions/workflows/ci.yml)
 
 **clone-alert** finds repeated code in JavaScript, TypeScript, React, Vue, Svelte, and Angular templates. Add optional grammars for 16 more languages, including Python, Go, Rust, Java, and YAML.
 
