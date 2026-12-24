@@ -108,8 +108,7 @@
     "@ast-grep/lang-yaml": "^0.0.7",
     "@ast-grep/napi": "^0.51.4",
     "@vue/compiler-sfc": ">=3.0.0",
-    "svelte": ">=3.0.0",
-    "typescript": "*"
+    "svelte": ">=3.0.0"
   },
   "peerDependenciesMeta": {
     "@angular/compiler": {
@@ -171,9 +170,6 @@
     },
     "svelte": {
       "optional": true
-    },
-    "typescript": {
-      "optional": true
     }
   },
   "devDependencies": {
@@ -186,10 +182,12 @@
     "simple-git-hooks": "^2.13.1",
     "stopslop": "^1.0.0",
     "svelte": "^5.56.3",
-    "typescript": "7.1.2",
     "vitest": "^5.0.3"
   },
   "engines": {
     "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "typescript": "7.1.2"
   }
 }

@@ -65,7 +65,7 @@ npx clone-alert --minimum-tokens 50 --files src
 
 Requires **Node.js 22.13+**.
 
-Prebuilt native binaries are available for Windows, macOS, and glibc Linux on x64 and ARM64. If your platform needs the fallback, install `typescript@7.1.2` alongside clone-alert.
+Prebuilt native binaries are available for Windows, macOS, and glibc Linux on x64 and ARM64. The TypeScript fallback is included and runs automatically when a native binary is unavailable.
 
 ### Optional Tree-sitter languages
 

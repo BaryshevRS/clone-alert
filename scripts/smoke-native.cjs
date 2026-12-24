@@ -25,7 +25,6 @@ const expected = process.argv[3] !== '--fallback';
 const reference = process.argv[4] && createRequire(path.join(path.resolve(process.argv[4]), 'package.json'));
 const referenceBin = reference && path.join(path.dirname(reference.resolve('clone-alert')), 'cli.js');
 if (expected) {
-    assert.throws(() => requireFromEntry.resolve('typescript'), { code: 'MODULE_NOT_FOUND' });
     const target = `${process.platform}-${process.arch}${process.platform === 'linux' ? '-gnu' : ''}`;
     const addon = requireFromEntry(`@clone-alert/${target}`);
     assert.equal(nativeBinding, addon, 'The loader must select the installed @clone-alert addon');
@@ -89,24 +88,13 @@ for (const flags of [[], ['--ignore-identifiers', '--ignore-literals']]) {
     }
 }
 
-if (expected) {
-    const missingFallback = spawnSync(process.execPath, [bin, '--files', files, '--no-config', '--skip-lexical-errors'], {
-        cwd, encoding: 'utf8', env: { ...process.env, CLONE_ALERT_DISABLE_NATIVE: '1' },
-    });
-    assert.equal(missingFallback.status, 2, missingFallback.stderr);
-    assert.match(missingFallback.stderr, /Install typescript@\S+ alongside clone-alert/);
-}
 
 const { extractAngularInlineTemplates } = require(path.join(path.dirname(entry), 'angular.js'));
 assert.deepEqual(extractAngularInlineTemplates('c.ts', '@Component({ template: "<p>{{a}}</p>" }) class C {}'), [
     { code: '<p>{{a}}</p>', line: 1, col: 25 },
 ]);
 const malformed = '@Component({ template: "<p>{{a}}</p>" }) class C {}\nconst broken =';
-if (expected) {
-    assert.throws(() => extractAngularInlineTemplates('c.ts', malformed), /requires the TypeScript fallback/);
-} else {
-    assert.deepEqual(extractAngularInlineTemplates('c.ts', malformed), [{ code: '<p>{{a}}</p>', line: 1, col: 25 }]);
-}
+assert.deepEqual(extractAngularInlineTemplates('c.ts', malformed), [{ code: '<p>{{a}}</p>', line: 1, col: 25 }]);
 
 const { Cpd } = require(entry);
 const cpd = new Cpd({ minTileSize: 8, ignoreIdentifiers: true, ignoreLiterals: true });

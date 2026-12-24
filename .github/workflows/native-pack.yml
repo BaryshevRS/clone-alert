@@ -84,11 +84,10 @@ jobs:
           node scripts/smoke-native.cjs "$CLONE_ALERT_SMOKE_ROOT/native"
           fallback_root="$CLONE_ALERT_SMOKE_ROOT/fallback"
           mkdir -p "$fallback_root/consumer"
-          typescript_version=$(node -p 'require("./package.json").devDependencies.typescript')
-          npm install --prefix "$fallback_root" --ignore-scripts --no-audit --no-package-lock "typescript@$typescript_version"
           version=$(node -p 'require("./package.json").version')
-          npm install --prefix "$fallback_root/consumer" --ignore-scripts --omit=optional \
+          npm install --prefix "$fallback_root/consumer" --ignore-scripts \
             --no-audit --no-package-lock "release-packages/tarballs/clone-alert-$version.tgz"
+          node -e 'require("node:fs").rmSync(process.argv[1], { recursive: true, force: true })' "$fallback_root/consumer/node_modules/@clone-alert"
           node scripts/smoke-native.cjs "$fallback_root/consumer" --fallback "$CLONE_ALERT_SMOKE_ROOT/native"
       - uses: actions/upload-artifact@v4
         with:

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf-8')) as {
+    dependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
     peerDependenciesMeta?: Record<string, { optional?: boolean }>;
 };
@@ -31,6 +32,11 @@ function actionInputDefault(inputName: string): string | undefined {
 }
 
 describe('package metadata', () => {
+    test('installs the TypeScript fallback for consumers', () => {
+        expect(pkg.dependencies?.typescript).toBe('7.1.2');
+        expect(pkg.peerDependencies?.typescript).toBeUndefined();
+    });
+
     test('declares frontend parsers as optional peer dependencies', () => {
         const parserPackages = ['@angular/compiler', '@vue/compiler-sfc', 'svelte'];
 

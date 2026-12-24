@@ -59,6 +59,9 @@ importers:
       '@ast-grep/napi':
         specifier: ^0.51.4
         version: 0.51.4
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
     devDependencies:
       '@angular/compiler':
         specifier: ^22.0.2
@@ -87,9 +90,6 @@ importers:
       svelte:
         specifier: ^5.56.3
         version: 5.57.2
-      typescript:
-        specifier: 7.1.2
-        version: 7.1.2
       vitest:
         specifier: ^5.0.3
         version: 5.0.3(@types/node@26.6.4)(vite@8.2.0(@types/node@26.6.4)(jiti@2.7.0)(yaml@2.9.1))

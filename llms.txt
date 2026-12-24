@@ -2,7 +2,7 @@
 
 > PMD CPD-compatible copy-paste detector that finds duplicate code in TypeScript, JavaScript, JSX/TSX, Vue, Svelte and Angular, plus 16 more languages through optional Tree-sitter grammars. It needs no JVM, uses a native scanner and match engine, and has text/json/xml/sarif/ai reports and a CI baseline to fail only on new clones.
 
-Quick start: `npx clone-alert --minimum-tokens 50 --files src`. Exits with code 4 when duplication is found, so it fails CI by default (pass `--no-fail-on-violation` to always exit 0). Requires Node.js 22.13+. Prebuilt native binaries cover Windows, macOS and glibc Linux on x64 and ARM64; on other platforms install `typescript@7.1.2` alongside it for the fallback. Vue/Svelte/Angular template support uses the optional peer deps `@vue/compiler-sfc`, `svelte` (5+ for markup) and `@angular/compiler`.
+Quick start: `npx clone-alert --minimum-tokens 50 --files src`. Exits with code 4 when duplication is found, so it fails CI by default (pass `--no-fail-on-violation` to always exit 0). Requires Node.js 22.13+. Prebuilt native binaries cover Windows, macOS and glibc Linux on x64 and ARM64; on other platforms the included TypeScript fallback runs automatically. Vue/Svelte/Angular template support uses the optional peer deps `@vue/compiler-sfc`, `svelte` (5+ for markup) and `@angular/compiler`.
 
 Optional languages: Python, Go, Rust, PHP, YAML, Java, C#, C, C++, Kotlin, Swift, Ruby, Lua, Bash, SQL and Elixir. Install `@ast-grep/napi` and the matching `@ast-grep/lang-<name>` package, then select the extensions, e.g. `npx clone-alert --extensions py,go --files .`.
 
