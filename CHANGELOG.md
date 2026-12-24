@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.1](https://github.com/BaryshevRS/clone-alert/compare/v2.2.0...v2.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* install TypeScript fallback dependency ([7bfb755](https://github.com/BaryshevRS/clone-alert/commit/7bfb7551322198ae19738c3bd83e18904c60b776))
+* wait for npm package processing ([38fe780](https://github.com/BaryshevRS/clone-alert/commit/38fe780aa6f2ab9ac7566b59a8740272fd3ff45c))
+
 ## [2.2.0](https://github.com/BaryshevRS/clone-alert/compare/v2.1.0...v2.2.0) (2026-12-20)
 
 
