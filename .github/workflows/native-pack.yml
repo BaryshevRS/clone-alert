@@ -89,7 +89,7 @@ jobs:
             --no-audit --no-package-lock "release-packages/tarballs/clone-alert-$version.tgz"
           node -e 'require("node:fs").rmSync(process.argv[1], { recursive: true, force: true })' "$fallback_root/consumer/node_modules/@clone-alert"
           node scripts/smoke-native.cjs "$fallback_root/consumer" --fallback "$CLONE_ALERT_SMOKE_ROOT/native"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: npm-${{ matrix.target }}
           path: release-packages/tarballs/clone-alert-${{ matrix.target }}-*.tgz
