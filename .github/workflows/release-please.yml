@@ -65,7 +65,7 @@ jobs:
       - run: npm install --global npm@11.21.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm run prepublishOnly
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           pattern: npm-*
           merge-multiple: true
